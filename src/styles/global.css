@@ -18,9 +18,6 @@
 /* ── 首頁：科目分類總覽 ── */
 .brand{background:none;border:0;padding:0;text-align:left}
 .home-content{max-width:1060px;margin:0 auto;padding:56px clamp(20px,4vw,48px) calc(70px + env(safe-area-inset-bottom));animation:arrive .3s ease-out both}
-.home-hero{margin-bottom:44px}
-.home-hero h2{font-size:clamp(24px,3vw,34px);font-weight:550;letter-spacing:-.025em;margin:0 0 12px}
-.home-hero p{color:#82827b;font-size:13px;line-height:1.9;margin:0;max-width:560px}
 .subject-block{margin-bottom:40px}
 .subject-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid #e4e4e0;margin-bottom:18px}
 .subject-heading h3{font-size:17px;font-weight:600;margin:0}
@@ -42,7 +39,6 @@
 .sidebar-subject{font-size:11px;color:#8a8a83;letter-spacing:.03em}
 .sidebar-exam-title{font-size:16px;font-weight:600}
 .mobile-back{display:none}
-@media(max-width:900px){.mobile-back{display:inline-flex;margin-bottom:18px}.home-content{padding-top:36px}.home-hero{margin-bottom:34px}}
 
 /* Hallmark · theme: Editorial (adapted for zh-TW) · shape: index-first contents rows
    material: warm paper, printed ink, heavy rule over hairlines, square corners, one printer's green
@@ -65,16 +61,13 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .brand h1{font-family:var(--font-display);font-weight:800;letter-spacing:-.012em;color:var(--color-ink)}
 .total{color:var(--color-muted);font-variant-numeric:tabular-nums}
 /* home: contents as rows under heavy rule */
-.home-content{max-width:980px;padding-top:64px}
-.home-hero{border-top:var(--rule-heavy) solid var(--color-ink);padding-top:28px;margin-bottom:56px}
-.home-hero h2{font-family:var(--font-display);font-weight:800;font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-.02em;color:var(--color-ink);overflow-wrap:break-word;min-width:0}
-.home-hero p{font-family:var(--font-serif);font-size:17px;line-height:1.75;color:var(--color-ink-2);max-width:620px}
+.home-content{max-width:980px;padding-top:36px}
 .subject-heading{border-bottom:1px solid var(--color-rule-2);padding-bottom:12px}
-.subject-heading h3{font-family:var(--font-display);font-weight:800;font-size:20px;color:var(--color-ink)}
+.subject-heading h3{font-family:var(--font-display);font-weight:700;font-size:17px;color:var(--color-ink)}
 .exam-grid{display:block}
-.exam-card{border:0;border-bottom:1px solid var(--color-rule);border-radius:0;padding:26px 4px;gap:8px;transition:background var(--dur-short) var(--ease-out)}
+.exam-card{border:0;border-bottom:1px solid var(--color-rule);border-radius:0;padding:20px 4px;gap:8px;transition:background var(--dur-short) var(--ease-out)}
 .exam-card:hover{background:var(--color-paper-2);border-color:var(--color-rule)}
-.exam-title{font-family:var(--font-display);font-weight:800;font-size:clamp(24px,3vw,34px);letter-spacing:-.015em;color:var(--color-ink)}
+.exam-title{font-family:var(--font-display);font-weight:700;font-size:18px;letter-spacing:-.01em;color:var(--color-ink)}
 .exam-arrow{color:var(--color-accent)}
 .exam-desc{font-family:var(--font-serif);font-size:15px;color:var(--color-ink-2)}
 .exam-meta{color:var(--color-muted)}
@@ -90,7 +83,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .set-button.active{background:var(--color-ink);color:var(--color-paper);box-shadow:none}
 .unit-header{border-top:var(--rule-heavy) solid var(--color-ink);padding-top:22px}
 .unit-label{letter-spacing:0;color:var(--color-muted)}
-.unit-header h2{font-family:var(--font-display);font-weight:800;color:var(--color-ink)}
+.unit-header h2{font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--color-ink)}
 .progress-track{background:var(--color-paper-3);border-radius:0;height:3px}
 .progress-track>div{background:var(--color-accent)}
 .question-number{border-radius:0}
@@ -105,4 +98,35 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .mobile-selector select{border-radius:0;border-color:var(--color-rule-2);background:transparent}
 .concept{font-family:var(--font-serif);color:var(--color-ink)}
 .step-index{border-radius:0;background:transparent;border-color:var(--color-rule-2)}
-@media(max-width:900px){.topbar{height:64px}.home-content{padding-top:36px}.home-hero{margin-bottom:40px}}
+
+/* home decoration & interaction: progress ledger, tick strip, indexed contents rows */
+.home-content{background-image:radial-gradient(var(--color-rule) 1px,transparent 1px);background-size:26px 26px;background-position:0 0}
+.home-ledger{border-top:var(--rule-heavy) solid var(--color-ink);border-bottom:1px solid var(--color-rule-2);padding:18px 4px 16px;margin-bottom:44px;background:color-mix(in oklch,var(--color-paper) 88%,transparent)}
+.ledger-stats{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:12px;color:var(--color-muted);font-variant-numeric:tabular-nums;margin-bottom:16px}
+.ledger-stats b{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--color-ink)}
+.tick-strip{display:flex;flex-wrap:wrap;gap:3px}
+.tick{width:9px;height:22px;padding:0;border:0;background:var(--color-paper-3);cursor:pointer;transform-origin:bottom;animation:tick-in .45s var(--ease-out) both;transition:transform var(--dur-short) var(--ease-out),background var(--dur-short) var(--ease-out)}
+.tick:hover,.tick:focus-visible{transform:scaleY(1.45)}
+.tick-right{background:var(--color-accent)}
+.tick-wrong{background:var(--red)}
+.tick-todo:hover{background:var(--color-rule-2)}
+@keyframes tick-in{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.ledger-legend{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:11px;color:var(--color-muted)}
+.legend-dot{width:8px;height:8px;display:inline-block;margin-left:14px}
+.legend-dot:first-child{margin-left:0}
+.legend-right{background:var(--color-accent)}
+.legend-wrong{background:var(--red)}
+.legend-todo{background:var(--color-paper-3);outline:1px solid var(--color-rule)}
+.subject-index,.exam-index{font-family:var(--font-display);font-size:12px;font-weight:700;color:var(--color-accent);margin-right:12px;font-variant-numeric:tabular-nums;vertical-align:2px}
+.exam-card{position:relative;animation:row-in .5s var(--ease-out) both}
+.exam-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--color-accent);transform:scaleY(0);transform-origin:top;transition:transform var(--dur-short) var(--ease-out)}
+.exam-card:hover::before,.exam-card:focus-visible::before{transform:scaleY(1)}
+.exam-card .exam-arrow{transition:transform var(--dur-short) var(--ease-out)}
+.exam-card:hover .exam-arrow,.exam-card:focus-visible .exam-arrow{transform:translateX(4px)}
+@keyframes row-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.exam-progress.segmented{display:flex;height:3px;background:var(--color-paper-3);overflow:hidden}
+.exam-progress.segmented>span{display:block;height:100%;transition:width .6s var(--ease-out)}
+.exam-progress .seg-right{background:var(--color-accent)}
+.exam-progress .seg-wrong{background:var(--red)}
+@media(max-width:900px){.home-ledger{margin-bottom:34px;padding-top:14px}.tick{width:7px;height:18px}.ledger-stats{gap:6px 18px}}
+@media(prefers-reduced-motion:reduce){.tick,.exam-card{animation:none}}

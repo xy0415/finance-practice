@@ -123,35 +123,54 @@ export default function Practice() {
 
   // ── 首頁：科目分類總覽 ──────────────────────────────────────
   if (!exam) {
+    const totalDone = allQuestions.filter(q => answers[q.id] !== undefined).length;
+    const totalRight = allQuestions.filter(q => answers[q.id] === q.correctIndex).length;
+    const accuracy = totalDone ? Math.round(totalRight / totalDone * 100) : null;
+    const tickExam = new Map<string, ExamData>();
+    for (const e of exams) for (const q of e.questions) tickExam.set(q.id, e);
     return <div className="app-shell">
       {header}
       <main className="home-content">
-        <section className="home-hero">
-          <h2>選一個科目開始刷題</h2>
-          <p>答對顯示綠色、答錯顯示紅色並標出正解，作答後附逐步詳解。進度保存在此瀏覽器。</p>
+        <section className="home-ledger" aria-label="作答進度總覽">
+          <div className="ledger-stats">
+            <span><b>{totalDone}</b> / {totalQuestions} 已作答</span>
+            <span><b>{totalRight}</b> 答對</span>
+            <span>{accuracy === null ? '正確率 —' : <>正確率 <b>{accuracy}%</b></>}</span>
+          </div>
+          <div className="tick-strip" role="group" aria-label="每一格代表一題，點按進入該題庫">
+            {allQuestions.map((q, i) => {
+              const state = answers[q.id] === undefined ? 'todo' : answers[q.id] === q.correctIndex ? 'right' : 'wrong';
+              return <button type="button" key={q.id} className={`tick tick-${state}`} style={{ animationDelay: `${Math.min(i * 6, 600)}ms` }}
+                aria-label={`第 ${i + 1} 題，${state === 'todo' ? '未作答' : state === 'right' ? '答對' : '答錯'}，進入${tickExam.get(q.id)!.exam.title}`}
+                onClick={() => openExam(tickExam.get(q.id)!)} />;
+            })}
+          </div>
+          <div className="ledger-legend" aria-hidden="true"><span className="legend-dot legend-right" />答對<span className="legend-dot legend-wrong" />答錯<span className="legend-dot legend-todo" />未作答</div>
         </section>
-        {subjects.map(subject => (
+        {subjects.map((subject, si) => (
           <section className="subject-block" key={subject.id} aria-labelledby={`subject-${subject.id}`}>
             <div className="subject-heading">
-              <h3 id={`subject-${subject.id}`}>{subject.name}</h3>
+              <h3 id={`subject-${subject.id}`}><span className="subject-index">{String(si + 1).padStart(2, '0')}</span>{subject.name}</h3>
               <span>{subject.exams.length} 份題庫，{subject.exams.reduce((n, e) => n + e.questions.length, 0)} 題</span>
             </div>
             <div className="exam-grid">
-              {subject.exams.map(e => {
+              {subject.exams.map((e, ei) => {
                 const done = e.questions.filter(q => answers[q.id] !== undefined).length;
                 const right = e.questions.filter(q => answers[q.id] === q.correctIndex).length;
-                return <button type="button" key={e.exam.id} className="exam-card glass" onClick={() => openExam(e)}>
+                const wrong = done - right;
+                return <button type="button" key={e.exam.id} className="exam-card glass" style={{ animationDelay: `${ei * 70}ms` }} onClick={() => openExam(e)}>
                   <span className="exam-card-top">
-                    <span className="exam-title">{e.exam.title}</span>
+                    <span className="exam-title"><span className="exam-index">{String(ei + 1).padStart(2, '0')}</span>{e.exam.title}</span>
                     <ChevronRight size={18} className="exam-arrow" />
                   </span>
                   {e.exam.description && <span className="exam-desc">{e.exam.description}</span>}
                   <span className="exam-meta">
                     <span>{e.sets.length} 個單元，{e.questions.length} 題</span>
-                    <span>{done > 0 ? `已作答 ${done} 題，答對 ${right} 題` : '尚未作答'}</span>
+                    <span>{done > 0 ? `已作答 ${done} 題，答對 ${right} 題，正確率 ${Math.round(right / done * 100)}%` : '尚未作答'}</span>
                   </span>
-                  <span className="progress-track exam-progress" role="progressbar" aria-label={`${e.exam.title}作答進度`} aria-valuemin={0} aria-valuemax={e.questions.length} aria-valuenow={done}>
-                    <span style={{ width: `${e.questions.length ? done / e.questions.length * 100 : 0}%` }} />
+                  <span className="exam-progress segmented" role="progressbar" aria-label={`${e.exam.title}作答進度`} aria-valuemin={0} aria-valuemax={e.questions.length} aria-valuenow={done}>
+                    <span className="seg-right" style={{ width: `${e.questions.length ? right / e.questions.length * 100 : 0}%` }} />
+                    <span className="seg-wrong" style={{ width: `${e.questions.length ? wrong / e.questions.length * 100 : 0}%` }} />
                   </span>
                 </button>;
               })}
