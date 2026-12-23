@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const questions=JSON.parse(readFileSync(new URL('../src/data/questions.json',import.meta.url)));
+const sets=JSON.parse(readFileSync(new URL('../src/data/sets.json',import.meta.url)));
+test('97題按原始六份題庫完整分類，包含原始重複題',()=>{
+ assert.equal(questions.length,97);
+ assert.equal(new Set(questions.map(q=>q.id)).size,97);
+ assert.deepEqual(sets.map(s=>s.count),[15,20,10,15,17,20]);
+ for(const s of sets){ const qs=questions.filter(q=>q.setId===s.id);assert.equal(qs.length,s.count);assert.deepEqual(qs.map(q=>q.number),Array.from({length:s.count},(_,i)=>i+1)); }
+});
+test('每題都有唯一答案、完整選項及逐步詳解',()=>{
+ for(const q of questions){assert.ok(q.question.length>8,q.id);assert.ok(q.options.length>=4,q.id);assert.ok(q.options.every(o=>o.trim().length),q.id);assert.ok(Number.isInteger(q.correctIndex)&&q.correctIndex>=0&&q.correctIndex<q.options.length,q.id);assert.ok(q.explanation.concept.length>=10,q.id);assert.ok(q.explanation.steps.length>=2,q.id);assert.ok((q.explanation.concept+q.explanation.steps.join('')).length>70,q.id);}
+});
+test('採正解回饋，避免將使用者原本答錯的選項當答案',()=>{
+ assert.equal(questions.find(q=>q.id==='ch6-2-q14').correctIndex,2);
+ assert.equal(questions.find(q=>q.id==='ch10-1-q20').correctIndex,3);
+});
+const close=(a,b,tolerance=0.0001)=>assert.ok(Math.abs(a-b)<tolerance,`${a} vs ${b}`);
+test('第六章半年付息債券精確值與選項差異',()=>close(3500*(1-1.04**-6)/.04+100000/1.04**6,97378.93157));
+test('第八章現金流的NPV、IRR、MIRR與兩種還本期間',()=>{
+ const cfs=[-300,120,150,90]; const npv=r=>cfs.reduce((a,c,t)=>a+c/(1+r)**t,0);
+ close(npv(.08),11.15683585);let lo=0,hi=1;for(let i=0;i<100;i++){const r=(lo+hi)/2;if(npv(r)>0)lo=r;else hi=r;}close((lo+hi)/2,.101331049);
+ close(((120*1.08**2+150*1.08+90)/300)**(1/3)-1,.093225583);
+ close(2+(300-120-150)/90,2+1/3);
+ close(2+(300-120/1.08-150/1.08**2)/(90/1.08**3),2.84384);
+ close(((4000*1.07**2+4000*1.07+5000)/10000)**(1/3)-1,.114936754);
+});
+test('第十章財務損平點與稅後殘值、營運資金回收',()=>{
+ close((9000+18000/((1-1.12**-4)/.12))/25,597.048794);
+ const dep=90/3,ocf=10+dep,afterTax=15-(15-0)*.2;
+ close(-100+ocf/1.12+ocf/1.12**2+(ocf+afterTax+10)/1.12**3,11.73241618);
+});
+test('原題限制明示：PI、租賃、定義不足、選項近似與銷量單位',()=>{
+ for(const id of ['ch8-1-q07','ch9-1-q02','ch6-2-q02','ch6-1-q13','ch10-1-q10'])assert.ok(questions.find(q=>q.id===id).explanation.note,id);
+});
