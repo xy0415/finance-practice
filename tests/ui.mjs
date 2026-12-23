@@ -4,8 +4,9 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { resolve, extname } from 'node:path';
-const questions=JSON.parse(readFileSync(new URL('../src/data/questions.json',import.meta.url)));
-const sets=JSON.parse(readFileSync(new URL('../src/data/sets.json',import.meta.url)));
+const finance=JSON.parse(readFileSync(new URL('../src/data/subjects/financial-management.json',import.meta.url)));
+const questions=finance.questions;
+const sets=finance.sets.map(s=>({...s,count:questions.filter(q=>q.setId===s.id).length}));
 let server;
 if(!process.env.TEST_URL){
  const root=new URL('../dist/',import.meta.url).pathname;
@@ -19,7 +20,11 @@ const output=new URL('../docs/screenshots/',import.meta.url).pathname;mkdirSync(
 try{
  for(const viewport of [{width:1440,height:1000},{width:390,height:844},{width:320,height:740}].filter(v=>!process.env.TEST_WIDTHS||process.env.TEST_WIDTHS.split(',').includes(String(v.width)))){
   console.log('Testing viewport',viewport.width);const context=await browser.newContext({viewport,deviceScaleFactor:1});const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(target);await page.locator('#question [data-option]').first().waitFor();
+  await page.goto(target);
+  // Home: subject category + exam card, then enter the exam.
+  await page.getByRole('heading',{name:'財務管理'}).waitFor();
+  await page.locator('.exam-card',{hasText:'二上期末考'}).click();
+  await page.locator('#question [data-option]').first().waitFor();
   // Wait for hydration, then verify real UI actions and answers.
   await page.locator('#question [data-option]').last().click();await page.getByRole('button',{name:'重做此題'}).click();
   const selectSet=async id=>{

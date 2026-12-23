@@ -1,8 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const questions=JSON.parse(readFileSync(new URL('../src/data/questions.json',import.meta.url)));
-const sets=JSON.parse(readFileSync(new URL('../src/data/sets.json',import.meta.url)));
+import { readdirSync } from 'node:fs';
+const subjectDir=new URL('../src/data/subjects/',import.meta.url);
+const exams=readdirSync(subjectDir).filter(f=>f.endsWith('.json')).map(f=>JSON.parse(readFileSync(new URL(f,subjectDir))));
+const finance=exams.find(e=>e.exam.id==='financial-management-sophomore-fall-final');
+const questions=finance.questions;
+const sets=finance.sets.map(s=>({...s,count:questions.filter(q=>q.setId===s.id).length}));
+test('科目架構：財務管理分類下有「二上期末考」，每份題庫格式完整',()=>{
+ assert.equal(finance.subject.name,'財務管理');
+ assert.equal(finance.exam.title,'二上期末考');
+ const examIds=new Set();const questionIds=new Set();
+ for(const e of exams){
+  assert.ok(e.subject.id&&e.subject.name);assert.ok(e.exam.id&&e.exam.title);
+  assert.ok(!examIds.has(e.exam.id),e.exam.id);examIds.add(e.exam.id);
+  assert.ok(e.sets.length&&e.questions.length);
+  for(const set of e.sets)assert.ok(e.questions.some(q=>q.setId===set.id),set.id);
+  for(const q of e.questions){assert.ok(!questionIds.has(q.id),q.id);questionIds.add(q.id);assert.ok(e.sets.some(s=>s.id===q.setId),q.id);}
+ }
+});
 test('97題按原始六份題庫完整分類，包含原始重複題',()=>{
  assert.equal(questions.length,97);
  assert.equal(new Set(questions.map(q=>q.id)).size,97);

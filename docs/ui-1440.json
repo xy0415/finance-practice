@@ -1,0 +1,12 @@
+{
+  "target": "http://127.0.0.1:4321/finance-practice/",
+  "result": {
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "questions": 97,
+    "checks": "all correct/wrong choices, color, explanations, unit switching, boundary navigation, overflow and persistence passed"
+  },
+  "errors": []
+}

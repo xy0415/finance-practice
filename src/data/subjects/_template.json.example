@@ -1,0 +1,22 @@
+{
+  "subject": { "id": "economics", "name": "經濟學", "order": 2 },
+  "exam": { "id": "economics-midterm", "title": "期中考", "description": "第 1–5 章刷題與詳解", "order": 1 },
+  "sets": [
+    { "id": "eco-ch1", "group": "第一章", "title": "第一章 · 供給與需求／練習題", "shortTitle": "供給與需求" }
+  ],
+  "questions": [
+    {
+      "id": "eco-ch1-q01",
+      "setId": "eco-ch1",
+      "number": 1,
+      "question": "題目寫在這裡？",
+      "options": ["選項 A", "選項 B", "選項 C", "選項 D"],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "先講這題考的核心觀念。",
+        "steps": ["第一步推理。", "第二步推理，得到正解。"],
+        "note": null
+      }
+    }
+  ]
+}
