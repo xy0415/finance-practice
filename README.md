@@ -29,7 +29,7 @@
 
 ## 技術與設計
 
-採用 Astro 5、React、Tailwind CSS 4。按鈕元件基於 [shadcn/ui](https://github.com/shadcn-ui/ui) 官方元件調整，來源與 MIT 授權見 [THIRD_PARTY.md](THIRD_PARTY.md) 及 [SHADCN-LICENSE.md](SHADCN-LICENSE.md)。極簡留白、克制配色；桌面版題目與詳解分欄，手機改為單欄並保留底部安全區。僅首次進入頁面有一次淡入，遵循減少動態效果設定。
+採用 Astro 5、React、Tailwind CSS 4。按鈕元件基於 [shadcn/ui](https://github.com/shadcn-ui/ui) 官方元件調整，來源與 MIT 授權見 [THIRD_PARTY.md](THIRD_PARTY.md) 及 [SHADCN-LICENSE.md](SHADCN-LICENSE.md)。設計依 [Hallmark](https://github.com/Nutlope/hallmark)（MIT 授權的設計 skill，非元件庫）的 Editorial 主題與 Floor 準則手工套用：暖白紙面、粗墨線配細線、目錄式列、方角、印刷綠點綴，顏色與字體集中在 CSS token，遵循減少動態效果設定。極簡留白、克制配色；桌面版題目與詳解分欄，手機改為單欄並保留底部安全區。
 
 ## 開發與驗證
 

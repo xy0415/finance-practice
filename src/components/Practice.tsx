@@ -115,7 +115,7 @@ export default function Practice() {
         <span className="brand-icon"><BookOpen size={20} strokeWidth={1.7} /></span>
         <h1>刷題網站</h1>
       </button>
-      <span className="total">{subjects.length} 個科目<span className="dot">·</span>{exams.length} 份題庫<span className="dot">·</span>{totalQuestions} 題</span>
+      <span className="total">{subjects.length} 個科目　{exams.length} 份題庫　{totalQuestions} 題</span>
     </header>
   );
 
@@ -134,7 +134,7 @@ export default function Practice() {
           <section className="subject-block" key={subject.id} aria-labelledby={`subject-${subject.id}`}>
             <div className="subject-heading">
               <h3 id={`subject-${subject.id}`}>{subject.name}</h3>
-              <span>{subject.exams.length} 份題庫 · {subject.exams.reduce((n, e) => n + e.questions.length, 0)} 題</span>
+              <span>{subject.exams.length} 份題庫，{subject.exams.reduce((n, e) => n + e.questions.length, 0)} 題</span>
             </div>
             <div className="exam-grid">
               {subject.exams.map(e => {
@@ -147,8 +147,8 @@ export default function Practice() {
                   </span>
                   {e.exam.description && <span className="exam-desc">{e.exam.description}</span>}
                   <span className="exam-meta">
-                    <span>{e.sets.length} 個單元 · {e.questions.length} 題</span>
-                    <span>{done > 0 ? `已作答 ${done} 題 · 答對 ${right} 題` : '尚未作答'}</span>
+                    <span>{e.sets.length} 個單元，{e.questions.length} 題</span>
+                    <span>{done > 0 ? `已作答 ${done} 題，答對 ${right} 題` : '尚未作答'}</span>
                   </span>
                   <span className="progress-track exam-progress" role="progressbar" aria-label={`${e.exam.title}作答進度`} aria-valuemin={0} aria-valuemax={e.questions.length} aria-valuenow={done}>
                     <span style={{ width: `${e.questions.length ? done / e.questions.length * 100 : 0}%` }} />
@@ -201,7 +201,7 @@ export default function Practice() {
         <div className="sidebar-bottom"><span className="save-indicator" />{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器'}</div>
       </aside>
       <main className="main-content">
-        <button type="button" className="back-button mobile-back" onClick={goHome}><ArrowLeft size={14} />{exam.subject.name} · {exam.exam.title}</button>
+        <button type="button" className="back-button mobile-back" onClick={goHome}><ArrowLeft size={14} />{exam.subject.name}／{exam.exam.title}</button>
         <div className="mobile-selector"><label htmlFor="unit-select">單元</label><select id="unit-select" value={currentSet.id} onChange={e => chooseSet(e.target.value)}>{exam.sets.map(s => <option key={s.id} value={s.id}>{s.title}（{exam.questions.filter(x => x.setId === s.id).length} 題）</option>)}</select></div>
         <section className="unit-header" aria-labelledby="unit-title">
           <div><div className="unit-label">{exam.subject.name} / {exam.exam.title}</div><h2 id="unit-title">{currentSet.title}</h2></div>

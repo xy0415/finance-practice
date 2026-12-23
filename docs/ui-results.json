@@ -3,24 +3,8 @@
   "results": [
     {
       "viewport": {
-        "width": 1440,
-        "height": 1000
-      },
-      "questions": 97,
-      "checks": "all correct/wrong choices, color, explanations, unit switching, boundary navigation, overflow and persistence passed"
-    },
-    {
-      "viewport": {
         "width": 390,
         "height": 844
-      },
-      "questions": 97,
-      "checks": "all correct/wrong choices, color, explanations, unit switching, boundary navigation, overflow and persistence passed"
-    },
-    {
-      "viewport": {
-        "width": 320,
-        "height": 740
       },
       "questions": 97,
       "checks": "all correct/wrong choices, color, explanations, unit switching, boundary navigation, overflow and persistence passed"
