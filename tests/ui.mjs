@@ -47,7 +47,7 @@ try{
     assert.equal(await page.locator('.answer-wrong').getAttribute('data-option'),String(wrong));
     assert.equal(await page.locator('.steps li').count(),q.explanation.steps.length);
     const colors=await page.evaluate(()=>({correct:getComputedStyle(document.querySelector('.answer-correct')).color,wrong:getComputedStyle(document.querySelector('.answer-wrong')).color}));
-    assert.equal(colors.correct,'rgb(20, 93, 57)');assert.equal(colors.wrong,'rgb(153, 39, 39)');
+    assert.equal(colors.correct,'rgb(92, 112, 80)');assert.equal(colors.wrong,'rgb(160, 95, 78)');
     const overflow=await page.evaluate(()=>({doc:document.documentElement.scrollWidth,width:innerWidth,bad:[...document.querySelectorAll('.option-text,.steps p,#question-title,.question-note p')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent.slice(0,40))}));
     assert.ok(overflow.doc<=overflow.width,JSON.stringify({viewport,q:q.id,overflow}));assert.deepEqual(overflow.bad,[],q.id);
     await page.getByRole('button',{name:'重做此題'}).click();await buttons.nth(q.correctIndex).click();
