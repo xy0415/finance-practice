@@ -134,5 +134,3 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .calculation-actions{padding-bottom:8px}.calculation-actions>button,.self-review button{min-height:44px;max-width:100%;white-space:normal}.calculation-actions p{font-size:13px;line-height:1.8}.self-review{display:flex;flex-wrap:wrap;gap:12px}.concept{white-space:pre-wrap}
 
 .unit-header>div:first-child{min-width:0}.unit-progress{flex-shrink:0;white-space:nowrap}
-
-.original-question{margin:0 0 24px;border-top:1px solid var(--color-rule);border-bottom:1px solid var(--color-rule);padding:8px 0}.original-question summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--color-muted);font-size:13px;list-style:none}.original-question summary::before{content:'＋';margin-right:8px}.original-question[open] summary::before{content:'−'}.original-question summary:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px}.original-question p{font-size:14px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 16px;color:var(--color-ink-2)}

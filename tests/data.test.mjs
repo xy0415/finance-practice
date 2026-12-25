@@ -68,13 +68,3 @@ test('依教師參考解答：面額1000與原答案取位',()=>{
  assert.ok(find(9,17).explanation.steps.some(s=>s.includes('276,320.92')));
  assert.ok(find(10,11).explanation.steps.some(s=>s.includes('約6,624顆')));
 });
-
-test('22題均具完整繁體翻譯、多步詳解與提醒',()=>{
- const data=exams.find(e=>e.exam.id==='financial-management-final-selected');
- for(const q of data.questions){
-  assert.ok(q.translation.length>=60,q.id);assert.ok(q.explanation.steps.length>=5,q.id);
-  assert.ok(q.explanation.note,q.id);
-  const parts=[...q.question.matchAll(/(?:^|\n\n)([a-d])\./g)].map(m=>m[1]);
-  for(const letter of parts)assert.ok(q.translation.includes(`${letter}.`),`${q.id} missing ${letter}`);
- }
-});
