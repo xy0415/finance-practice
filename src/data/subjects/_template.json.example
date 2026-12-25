@@ -1,8 +1,22 @@
 {
-  "subject": { "id": "economics", "name": "經濟學", "order": 2 },
-  "exam": { "id": "economics-midterm", "title": "期中考", "description": "第 1–5 章刷題與詳解", "order": 1 },
+  "subject": {
+    "id": "economics",
+    "name": "經濟學",
+    "order": 2
+  },
+  "exam": {
+    "id": "economics-midterm",
+    "title": "期中考",
+    "description": "第 1–5 章刷題與詳解",
+    "order": 1
+  },
   "sets": [
-    { "id": "eco-ch1", "group": "第一章", "title": "第一章 · 供給與需求／練習題", "shortTitle": "供給與需求" }
+    {
+      "id": "eco-ch1",
+      "group": "第一章",
+      "title": "第一章 · 供給與需求／練習題",
+      "shortTitle": "供給與需求"
+    }
   ],
   "questions": [
     {
@@ -10,12 +24,41 @@
       "setId": "eco-ch1",
       "number": 1,
       "question": "題目寫在這裡？",
-      "options": ["選項 A", "選項 B", "選項 C", "選項 D"],
+      "options": [
+        "選項 A",
+        "選項 B",
+        "選項 C",
+        "選項 D"
+      ],
       "correctIndex": 0,
       "explanation": {
         "concept": "先講這題考的核心觀念。",
-        "steps": ["第一步推理。", "第二步推理，得到正解。"],
+        "steps": [
+          "第一步推理。",
+          "第二步推理，得到正解。"
+        ],
         "note": null
+      }
+    },
+    {
+      "id": "eco-ch1-q02",
+      "setId": "eco-ch1",
+      "number": 2,
+      "type": "numeric",
+      "question": "計算題範例：100 元以 10% 複利 2 年，終值為多少元？",
+      "options": [],
+      "correctIndex": 0,
+      "answerValue": 121,
+      "tolerance": 0.5,
+      "unit": "元",
+      "explanation": {
+        "concept": "終值 = 現值 × (1+利率)^年數。",
+        "steps": [
+          "100 × 1.1² = 121 元。",
+          "容差 tolerance 內都算答對。"
+        ],
+        "note": null,
+        "calculator": "FC-200V 按鍵：CMPD，Set=End，n=2、I%=10、PV=-100、PMT=0、P/Y=1、C/Y=1，移至 FV 按 SOLVE。"
       }
     }
   ]
