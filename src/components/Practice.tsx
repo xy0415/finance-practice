@@ -58,7 +58,7 @@ const settingsKey = 'quiz-hub-settings-v1';
 type Answers = Record<string, number>;
 type QMeta = {
   wrong: number; attempts: number; streak: number; inReview: boolean;
-  confidence?: 'sure' | 'unsure'; favorite?: boolean; note?: string; lastWrong?: number;
+  favorite?: boolean; note?: string; lastWrong?: number;
 };
 type SavedState = {
   answers: Answers; meta?: Record<string, QMeta>;
@@ -70,7 +70,7 @@ type Settings = {
 };
 const defaultSettings: Settings = { dark: false, fontScale: 1, shuffleQ: false, shuffleOpt: false, autoNext: false };
 type Mode = 'practice' | 'review' | 'mock';
-type Filter = 'all' | 'todo' | 'wrong' | 'favorite' | 'unsure';
+type Filter = 'all' | 'todo' | 'wrong' | 'favorite';
 
 const isNumeric = (q: Question) => q.type === 'numeric';
 function isCorrect(q: Question, value: number | undefined): boolean {
@@ -134,6 +134,7 @@ export default function Practice() {
   const [setId, setSetId] = useState<string | null>(null);
   const [position, setPosition] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
+  const [pending, setPending] = useState<number | undefined>(undefined); // 已選取未送出（防誤觸）
   const [partDrafts, setPartDrafts] = useState<Responses>({});
   const [partAnswers, setPartAnswers] = useState<Responses>({});
   const [meta, setMeta] = useState<Record<string, QMeta>>({});
@@ -283,7 +284,6 @@ export default function Practice() {
       if (correct) {
         m.streak += 1;
         if (m.streak >= 2) m.inReview = false;
-        if (m.confidence === 'unsure') m.inReview = true;
       } else {
         m.wrong += 1; m.streak = 0; m.inReview = true; m.lastWrong = Date.now();
       }
@@ -497,7 +497,7 @@ export default function Practice() {
     .filter(q => meta[q.id]?.inReview)
     .sort((a, b) => {
       const ma = meta[a.id], mb = meta[b.id];
-      const score = (m?: QMeta) => (m ? m.wrong * 2 + (m.confidence === 'unsure' ? 1 : 0) : 0);
+      const score = (m?: QMeta) => (m ? m.wrong * 2 : 0);
       return score(mb) - score(ma) || (ma?.lastWrong ?? 0) - (mb?.lastWrong ?? 0);
     });
 
@@ -511,7 +511,6 @@ export default function Practice() {
       if (filter === 'todo') return !qDone(q);
       if (filter === 'wrong') return qStatus(q) === 'wrong';
       if (filter === 'favorite') return !!meta[q.id]?.favorite;
-      if (filter === 'unsure') return meta[q.id]?.confidence === 'unsure';
       return true;
     });
   } else list = setQuestions;
@@ -531,15 +530,17 @@ export default function Practice() {
   const chooseSet = (id: string) => { setSetId(id); setPosition(0); setMode('practice'); };
   const moveTo = (index: number) => {
     setPosition(Math.max(0, Math.min(index, list.length - 1)));
-    setNumericInput('');
+    setNumericInput(''); setPending(undefined);
     if (window.matchMedia('(max-width: 900px)').matches) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
-  const retry = () => q && setAnswers(old => { const copy = { ...old }; delete copy[q.id]; return copy; });
+  const retry = () => { setPending(undefined); q && setAnswers(old => { const copy = { ...old }; delete copy[q.id]; return copy; }); };
 
-  const answerQuestion = (value: number) => {
-    if (!q || answered) return;
-    const ok = recordResult(q, value);
-    setAnswers(old => ({ ...old, [q.id]: value }));
+  const answerQuestion = (value?: number) => {
+    const v = value ?? pending;
+    if (!q || answered || v === undefined) return;
+    const ok = recordResult(q, v);
+    setAnswers(old => ({ ...old, [q.id]: v }));
+    setPending(undefined);
     if (ok && settings.autoNext && mode === 'practice' && pos < list.length - 1) {
       setTimeout(() => moveTo(pos + 1), 900);
     }
@@ -638,7 +639,6 @@ export default function Practice() {
                 <option value="todo">未作答</option>
                 <option value="wrong">答錯</option>
                 <option value="favorite">收藏</option>
-                <option value="unsure">不確定</option>
               </select>
               {settings.shuffleQ && <button type="button" className="tool-button bordered"
                 onClick={() => { setSeed(Math.floor(Math.random() * 1e9)); setPosition(0); }}>
@@ -665,7 +665,7 @@ export default function Practice() {
               <h2>錯題複習</h2></div>
             <div className="unit-progress"><span><b>{reviewQueue.length}</b></span><span className="muted">待複習</span></div>
           </section>}
-          {mode === 'review' && <p className="mode-note">依答錯次數排序，錯越多次越前面。連續答對 2 次自動移出；答對但標記「不確定」也會留在這裡。</p>}
+          {mode === 'review' && <p className="mode-note">依答錯次數排序，錯越多次越前面。連續答對 2 次自動移出。</p>}
 
           {!q ? (
             <div className="empty-state">
@@ -676,11 +676,11 @@ export default function Practice() {
           ) : <>
             <nav className="question-nav" aria-label="題號切換">{list.map((item, i) => { const st = qStatus(item); return <button key={item.id} onClick={() => moveTo(i)} className={cn('question-number', i === pos && 'current', st === 'partial' && 'is-partial', (st === 'right' || st === 'wrong') && (st === 'right' ? 'is-correct' : 'is-wrong'))} aria-label={`第 ${i + 1} 題${st === 'todo' ? '，未作答' : st === 'partial' ? '，部分作答' : st === 'right' ? '，答對' : '，答錯'}`} aria-current={i === pos ? 'step' : undefined}>{i + 1}</button>; })}</nav>
             <QuestionView
-              q={q} pos={pos} total={list.length} selected={selected} answered={answered} correct={correct}
+              q={q} pos={pos} total={list.length} selected={selected} pending={pending} answered={answered} correct={correct}
               meta={meta[q.id]} settings={settings} seed={seed}
               setTitle={exam.sets.find(s => s.id === q.setId)?.shortTitle}
               numericInput={numericInput} setNumericInput={setNumericInput}
-              onAnswer={answerQuestion} onRetry={retry}
+              onAnswer={answerQuestion} onSelect={setPending} onRetry={retry}
               onPrev={() => moveTo(pos - 1)} onNext={() => moveTo(pos + 1)}
               onPatchMeta={patch => patchMeta(q.id, patch)}
               partDrafts={partDrafts} partAnswers={partAnswers}
@@ -708,10 +708,10 @@ export default function Practice() {
 
 // ── 單題作答（練習 / 錯題複習共用） ─────────────────────────────
 function QuestionView(props: {
-  q: Question; pos: number; total: number; selected?: number; answered: boolean; correct: boolean;
+  q: Question; pos: number; total: number; selected?: number; pending?: number; answered: boolean; correct: boolean;
   meta?: QMeta; settings: Settings; seed: number; setTitle?: string;
   numericInput: string; setNumericInput: (v: string) => void;
-  onAnswer: (v: number) => void; onRetry: () => void;
+  onAnswer: (v?: number) => void; onSelect: (v: number) => void; onRetry: () => void;
   onPrev: () => void; onNext: () => void;
   onPatchMeta: (patch: Partial<QMeta>) => void;
   partDrafts: Responses; partAnswers: Responses;
@@ -720,7 +720,7 @@ function QuestionView(props: {
   onPartRetry: (key: string) => void;
   touchX: { current: number | null };
 }) {
-  const { q, pos, total, selected, answered, correct, meta, settings } = props;
+  const { q, pos, total, selected, pending, answered, correct, meta, settings } = props;
   const optionOrder = useMemo(() => {
     const idx = q.options.map((_, i) => i);
     return settings.shuffleOpt ? shuffled(idx, props.seed + q.number * 7919 + q.id.length) : idx;
@@ -733,8 +733,9 @@ function QuestionView(props: {
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') return;
       if (e.key >= '1' && e.key <= '9' && !answered && !isNumeric(q) && !q.parts) {
         const display = Number(e.key) - 1;
-        if (display < optionOrder.length) props.onAnswer(optionOrder[display]);
+        if (display < optionOrder.length) props.onSelect(optionOrder[display]);
       } else if (e.key === 'Enter' && answered) props.onNext();
+      else if (e.key === 'Enter' && !answered && pending !== undefined && !q.parts && !isNumeric(q)) props.onAnswer();
       else if (e.key === 'ArrowLeft') props.onPrev();
       else if (e.key === 'ArrowRight') props.onNext();
     };
@@ -781,32 +782,24 @@ function QuestionView(props: {
             disabled={answered} placeholder="輸入數值答案" aria-label="數值答案"
             onChange={e => props.setNumericInput(e.target.value)} />
           {q.unit && <span className="numeric-unit">{q.unit}</span>}
-          {!answered && <Button type="submit">作答</Button>}
+          {!answered && <Button type="submit">送出答案</Button>}
         </form>
       ) : (
         <div className="options" role="group" aria-label="答案選項" key={q.id}>
           {optionOrder.map((origIdx, displayIdx) => {
             const isRight = answered && origIdx === q.correctIndex;
             const isWrong = answered && origIdx === selected && !isRight;
-            return <button key={origIdx} data-option={origIdx} className={cn('option', isRight && 'answer-correct', isWrong && 'answer-wrong')} disabled={answered} onClick={() => props.onAnswer(origIdx)}>
+            const isChosen = !answered && origIdx === pending;
+            return <button key={origIdx} data-option={origIdx} aria-pressed={isChosen} className={cn('option', isChosen && 'option-chosen', isRight && 'answer-correct', isWrong && 'answer-wrong')} disabled={answered} onClick={() => props.onSelect(origIdx)}>
               <span className="option-letter">{String.fromCharCode(65 + displayIdx)}</span><span className="option-text">{q.options[origIdx]}</span>
               {isRight ? <span className="answer-mark"><Check size={18} /><span className="sr-only">正確答案</span></span> : isWrong ? <span className="answer-mark"><X size={18} /><span className="sr-only">選錯的答案</span></span> : null}
             </button>;
           })}
         </div>
       )}
-      <div className="confidence-row" role="group" aria-label="信心標記">
-        <span>信心</span>
-        {([['sure', '確定'], ['unsure', '不確定']] as const).map(([v, label]) => (
-          <button key={v} type="button" aria-pressed={meta?.confidence === v}
-            className={cn('chip', meta?.confidence === v && 'on')}
-            onClick={() => props.onPatchMeta({
-              confidence: meta?.confidence === v ? undefined : v,
-              ...(v === 'unsure' && answered && correct ? { inReview: true } : {}),
-            })}>{label}</button>
-        ))}
-      </div>
-      {!q.parts && <div className="question-footer"><div className={cn('result', answered && (correct ? 'text-correct' : 'text-wrong'))} role="status" aria-live="polite">{answered ? (correct ? <><Check size={16} />答對</> : <><X size={16} />{isNumeric(q) ? `答錯，正確答案為 ${q.answerValue}${q.unit ?? ''}` : `答錯，正確答案為 ${String.fromCharCode(65 + optionOrder.indexOf(q.correctIndex))}`}</>) : ''}</div>{answered && <Button variant="ghost" size="sm" onClick={props.onRetry} className="retry"><RotateCcw size={14} />重做此題</Button>}</div>}
+      {!q.parts && <div className="question-footer"><div className={cn('result', answered && (correct ? 'text-correct' : 'text-wrong'))} role="status" aria-live="polite">{answered ? (correct ? <><Check size={16} />答對</> : <><X size={16} />{isNumeric(q) ? `答錯，正確答案為 ${q.answerValue}${q.unit ?? ''}` : `答錯，正確答案為 ${String.fromCharCode(65 + optionOrder.indexOf(q.correctIndex))}`}</>) : ''}</div>{answered
+        ? <Button variant="ghost" size="sm" onClick={props.onRetry} className="retry"><RotateCcw size={14} />重做此題</Button>
+        : !isNumeric(q) && <Button type="button" className="submit-answer" disabled={pending === undefined} onClick={() => props.onAnswer()}>送出答案</Button>}</div>}
       <details className="note-box" open={!!meta?.note}>
         <summary>我的筆記</summary>
         <textarea value={meta?.note ?? ''} placeholder="寫下這題的理解或易錯點，會存在此瀏覽器"
@@ -986,7 +979,7 @@ function SettingsPanel({ settings, onChange }: { settings: Settings; onChange: (
         ))}
       </span>
     </div>
-    <p className="settings-note">鍵盤：1–4 選答案、Enter 下一題、← → 切題。手機可左右滑動切題。</p>
+    <p className="settings-note">鍵盤：1–4 選取、Enter 送出答案（判分後 Enter 下一題）、← → 切題。手機可左右滑動切題。</p>
   </div>;
 }
 
