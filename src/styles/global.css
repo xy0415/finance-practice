@@ -268,3 +268,39 @@ html[data-theme="dark"] .set-button{color:var(--color-ink-2)}
 html[data-theme="dark"] .mock-review-options li.is-answer{background:#14301f;border-color:#2e6b45;color:#9fe3bb}
 html[data-theme="dark"] .mock-review-options li.is-chosen-wrong{background:#3a1d1d;border-color:#7a3a3a;color:#f2b8b8}
 html[data-theme="dark"] .switch.on span{background:#10231a}
+
+/* ── 多小題計算題（calculation）── */
+.structured-grid{grid-template-columns:minmax(0,1fr)}
+.calculation-parts{margin-top:8px}
+.part-block{border-top:1px solid var(--color-rule);padding:26px 0}
+.part-heading h4{font-size:17px;margin:0 0 10px;color:var(--color-ink);font-family:var(--font-display)}
+.part-heading p{white-space:pre-line;line-height:1.8;margin:0 0 22px;overflow-wrap:anywhere;font-size:calc(14px*var(--font-scale,1))}
+.part-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.part-form,.part-explanation{min-width:0}
+.precision-note{color:var(--color-muted);font-size:12px;margin:0 0 14px}
+.part-field{border:0;padding:0;margin:0 0 20px;min-width:0}
+.part-field legend{font-size:13px;margin-bottom:8px;line-height:1.6;color:var(--color-ink-2)}
+.field-unit{color:var(--color-muted);font-size:12px}
+.number-entry{display:flex;gap:8px}
+.number-entry input{width:100%;min-width:0;min-height:48px;border:1px solid var(--color-rule-2);border-radius:0;padding:10px 12px;background:transparent;color:var(--color-ink);font-variant-numeric:tabular-nums;font-size:16px;font-family:inherit}
+.number-entry button{flex:0 0 48px;min-height:48px;border:1px solid var(--color-rule-2);background:transparent;color:var(--color-ink);font-size:20px}
+.part-choices{display:grid;gap:8px}
+.part-choices label{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--color-rule);min-height:48px;cursor:pointer;overflow-wrap:anywhere;font-size:13px;line-height:1.7}
+.part-choices label.chosen{border-color:var(--color-accent);background:var(--color-paper-2)}
+.part-choices input{flex:0 0 16px;accent-color:var(--color-accent)}
+.part-field:disabled{opacity:1}
+.part-field:disabled input{opacity:1}
+.field-result{display:flex;align-items:center;gap:5px;font-size:13px;margin:8px 0 0}
+.part-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.part-actions p{margin:0;font-size:13px}
+.part-explanation{border-left:1px solid var(--color-rule);padding-left:24px}
+.part-explanation h5{font-size:14px;margin:0 0 14px;color:var(--color-ink)}
+.part-explanation p{font-size:calc(13px*var(--font-scale,1));line-height:1.9;overflow-wrap:anywhere}
+.part-explanation-body p{margin:0 0 14px}
+.part-correct-answer{border-top:1px solid var(--color-rule-2);padding-top:14px;margin-top:18px;display:grid;gap:6px}
+.part-correct-answer b{color:var(--color-accent)}
+.question-number.is-partial{border-bottom:3px solid #8b7146}
+.tick-partial{background:#b9aa8e}
+.number-entry input:focus-visible,.number-entry button:focus-visible,.part-choices input:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px}
+.concept{white-space:pre-wrap}
+@media(max-width:900px){.part-columns{grid-template-columns:minmax(0,1fr);gap:22px}.part-explanation{border-left:0;border-top:1px solid var(--color-rule);padding:20px 0 0}.part-block{padding:22px 0}}
