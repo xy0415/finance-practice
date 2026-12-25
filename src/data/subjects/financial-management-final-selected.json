@@ -120,31 +120,12 @@
               "unit": "美元",
               "acceptedAnswers": [],
               "id": "0"
-            },
-            {
-              "kind": "choice",
-              "label": "價格變化",
-              "answer": "上漲",
-              "choices": [
-                "上漲",
-                "下跌",
-                "不變"
-              ],
-              "id": "1"
-            },
-            {
-              "kind": "number",
-              "label": "價格變動金額",
-              "answer": "70.88",
-              "unit": "美元",
-              "acceptedAnswers": [],
-              "id": "2"
             }
           ],
           "explanation": [
             "把相同現金流改用 6% 折現：P＝80 × PVIFA(6%, 9)＋1,000 ÷ 1.06⁹＝1,136.03。折現率下降，現金流現值上升；與原價相減，上漲約 $70.88。"
           ],
-          "correctAnswer": "新價格 $1,136.03，上漲 $70.88"
+          "correctAnswer": "新債券價格 $1,136.03"
         }
       ]
     },
@@ -415,14 +396,6 @@
           "prompt": "Is the system worth installing if the required rate of return is 9%?",
           "fields": [
             {
-              "kind": "number",
-              "label": "9% 時 NPV",
-              "answer": "2139.28",
-              "unit": "美元",
-              "acceptedAnswers": [],
-              "id": "0"
-            },
-            {
               "kind": "choice",
               "label": "是否安裝",
               "answer": "接受",
@@ -436,21 +409,13 @@
           "explanation": [
             "NPV＝−20,000＋4,000 × PVIFA(9%, 8)＝2,139.28。NPV 大於零，代表折現後收入足以支付投資並增加價值，因此接受。"
           ],
-          "correctAnswer": "NPV $2,139.28；接受"
+          "correctAnswer": "接受"
         },
         {
           "id": "b",
           "label": "b",
           "prompt": "What if the required return is 14%?",
           "fields": [
-            {
-              "kind": "number",
-              "label": "14% 時 NPV",
-              "answer": "-1444.54",
-              "unit": "美元",
-              "acceptedAnswers": [],
-              "id": "0"
-            },
             {
               "kind": "choice",
               "label": "是否安裝",
@@ -465,7 +430,7 @@
           "explanation": [
             "NPV＝−20,000＋4,000 × PVIFA(14%, 8)＝−1,444.54。要求報酬提高後，收入現值降低，NPV 變負，因此拒絕。"
           ],
-          "correctAnswer": "NPV −$1,444.54；拒絕"
+          "correctAnswer": "拒絕"
         },
         {
           "id": "c",
@@ -797,7 +762,7 @@
           "fields": [
             {
               "kind": "choice",
-              "label": "方案獨立時",
+              "label": "不限資金時的選擇（方案彼此獨立）",
               "answer": "兩者都接受",
               "choices": [
                 "只選 A",
@@ -806,24 +771,12 @@
                 "兩者都拒絕"
               ],
               "id": "0"
-            },
-            {
-              "kind": "choice",
-              "label": "方案互斥時",
-              "answer": "只選 A",
-              "choices": [
-                "只選 A",
-                "只選 B",
-                "兩者都接受",
-                "兩者都拒絕"
-              ],
-              "id": "1"
             }
           ],
           "explanation": [
             "資金無上限且方案彼此獨立時，只要 NPV 為正就可接受，因此兩者都做。若方案互斥、只能擇一，選擇 NPV 較高的 A。"
           ],
-          "correctAnswer": "獨立：兩者都接受；互斥：只選 A"
+          "correctAnswer": "兩者都接受（方案彼此獨立時）"
         },
         {
           "id": "d",
@@ -1822,21 +1775,13 @@
               "unit": "美元",
               "acceptedAnswers": [],
               "id": "0"
-            },
-            {
-              "kind": "number",
-              "label": "稅前利潤增加率",
-              "answer": "40.00",
-              "unit": "%",
-              "acceptedAnswers": [],
-              "id": "1"
             }
           ],
           "explanation": [
             "原利潤＝6,000－4,000－1,000－500＝500。收入提高 10% 至 6,600，變動成本跟著變為 6,600 × 2/3＝4,400，固定成本及折舊維持不變。",
             "新利潤＝6,600－4,400－1,000－500＝700，所以增加 $200；增加率＝200 ÷ 500＝40%。"
           ],
-          "correctAnswer": "增加 $200.00，增加率 40.00%"
+          "correctAnswer": "稅前利潤增加 $200.00"
         },
         {
           "id": "b",

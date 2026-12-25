@@ -22,3 +22,11 @@ test('22題58小題：資料完整，正負值、選項與教師近似值均可�
   }
  }
 });
+
+test('只要求原題答案：債券c僅填價格，決策題不額外要求NPV，利潤增加不重複要求百分比',()=>{
+ const q=id=>data.questions.find(q=>q.id===id);
+ const c=q('fm-final-selected-ch6-q04').parts[2];assert.deepEqual(c.fields.map(f=>f.label),['新債券價格']);
+ for(const p of q('fm-final-selected-ch8-q12').parts.slice(0,2)){assert.equal(p.fields.length,1);assert.equal(p.fields[0].kind,'choice');}
+ assert.equal(q('fm-final-selected-ch8-q25').parts[2].fields.length,1);
+ assert.deepEqual(q('fm-final-selected-ch10-q21').parts[0].fields.map(f=>f.label),['稅前利潤增加金額']);
+});
