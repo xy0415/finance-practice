@@ -167,7 +167,6 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .difficulty-badge{border:1px solid var(--red);color:var(--red);padding:2px 7px;font-size:10px}
 .icon-toggle{background:none;border:0;padding:6px;color:var(--color-muted);display:grid;place-items:center}
 .icon-toggle.on{color:var(--color-accent)}
-.confidence-row{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:11px;color:var(--color-muted)}
 .chip{border:1px solid var(--color-rule-2);background:transparent;padding:7px 14px;font-size:12px;color:var(--color-ink-2);min-height:34px}
 .chip.on{background:var(--color-ink);color:var(--color-paper);border-color:var(--color-ink)}
 .note-box{margin-top:14px;border-top:1px solid var(--color-rule);padding-top:10px}
@@ -444,3 +443,6 @@ html[data-theme="dark"] .exam-type-tag{border-color:#4a5738;background:#2a3023}
 .review-entry{margin-left:10px;background:transparent;color:var(--color-ink);border:1px solid var(--color-rule-2)}
 .review-entry:hover{background:var(--color-paper-2)}
 @media(max-width:480px){.review-entry{margin-left:0}.search-hit-meta{display:none}}
+
+.submit-answer{min-height:48px;padding:0 28px;font-size:14px;flex:none}
+@media(max-width:480px){.submit-answer{min-height:52px;padding:0 32px}}
