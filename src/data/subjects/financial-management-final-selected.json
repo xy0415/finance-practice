@@ -1,0 +1,515 @@
+{
+  "subject": {
+    "id": "financial-management",
+    "name": "財務管理",
+    "order": 1
+  },
+  "exam": {
+    "id": "financial-management-final-selected",
+    "title": "二上期末勾選計算題",
+    "description": "2026/12/25 新版範圍 · Ch6、Ch8、Ch9、Ch10，共22題",
+    "order": 2
+  },
+  "source": {
+    "checkedAt": "2026-12-25",
+    "scopeUrl": "https://moodle4-01.mcu.edu.tw/mod/resource/view.php?id=41454",
+    "content": "財管期末_新版勾選題庫.pdf"
+  },
+  "sets": [
+    {
+      "id": "fm-final-selected-ch6",
+      "group": "第六章",
+      "title": "第六章 · 債券評價／期末勾選題",
+      "shortTitle": "債券評價",
+      "source": "https://moodle4-01.mcu.edu.tw/mod/resource/view.php?id=41454"
+    },
+    {
+      "id": "fm-final-selected-ch8",
+      "group": "第八章",
+      "title": "第八章 · 投資決策／期末勾選題",
+      "shortTitle": "投資決策",
+      "source": "https://moodle4-01.mcu.edu.tw/mod/resource/view.php?id=41454"
+    },
+    {
+      "id": "fm-final-selected-ch9",
+      "group": "第九章",
+      "title": "第九章 · 資本預算現金流量／期末勾選題",
+      "shortTitle": "資本預算現金流量",
+      "source": "https://moodle4-01.mcu.edu.tw/mod/resource/view.php?id=41454"
+    },
+    {
+      "id": "fm-final-selected-ch10",
+      "group": "第十章",
+      "title": "第十章 · 資本預算與風險分析／期末勾選題",
+      "shortTitle": "資本預算與風險分析",
+      "source": "https://moodle4-01.mcu.edu.tw/mod/resource/view.php?id=41454"
+    }
+  ],
+  "questions": [
+    {
+      "id": "fm-final-selected-ch6-q04",
+      "setId": "fm-final-selected-ch6",
+      "number": 4,
+      "type": "calculation",
+      "question": "Ch6 | 4. Bond Pricing\n\nA General Power bond carries a coupon rate of 8%, has nine years until maturity, and sells at a yield to maturity of 7%. (Assume annual interest payments.) (LO6-1 and LO6-2)\n\na. What interest payments do bondholders receive each year?\n\nb. At what price does the bond sell?\n\nc. What will happen to the bond price if the yield to maturity falls to 6%?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "先假設面額為 1,000 美元。票息由面額與票面利率決定，不隨市場利率改變。\n債券價格是未來九次票息與到期本金的現值總和。殖利率下降時，折現後的現金流價值上升。",
+        "steps": [
+          "a. 年票息 = 1,000 × 8% = $80。",
+          "b. P = 80 × PVIFA(7%,9) + 1,000/1.07^9 = $1,065.15。",
+          "c. P = 80 × PVIFA(6%,9) + 1,000/1.06^9 = $1,136.03；上漲 $70.88。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch6-q06",
+      "setId": "fm-final-selected-ch6",
+      "number": 6,
+      "type": "calculation",
+      "question": "Ch6 | 6. Bond Prices and Returns\n\nOne bond has a coupon rate of 8%, another a coupon rate of 12%. Both bonds pay interest annually, have 10-year maturities, and sell at a yield to maturity of 10%. (LO6-2)\n\na. If their yields to maturity next year are still 10%, what is the rate of return on each bond?\n\nb. Does the higher-coupon bond give a higher rate of return over this period?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "兩張債券的年票息分別為 80 與 120。以 10% 折現，第一張是折價債券，第二張是溢價債券。\n持有一年後剩餘九年，將九次票息及本金重新折現。持有報酬包含票息與價格變動，不能只比 較票息。",
+        "steps": [
+          "a. 8% 債券：期初 $877.11，期末 $884.82；(80+884.82-877.11)/877.11 = 10%。",
+          "12% 債券：期初 $1,122.89，期末 $1,115.18；(120+1,115.18-1,122.89)/1,122.89 = 10%。",
+          "b. 兩者報酬率相同。價格以票息年金現值加本金現值計算，期數分別為10、9。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch6-q16",
+      "setId": "fm-final-selected-ch6",
+      "number": 16,
+      "type": "calculation",
+      "question": "Ch6 | 16. Bond Returns\n\nA bond has 10 years until maturity, a coupon rate of 9%, and sells for $1,100. Interest is paid annually. (LO6-2 and LO6-3)\n\na. If the bond has a yield to maturity of 9% one year from now, what will its price be at that time?\n\nb. What will be the rate of return on the bond?\n\nc. If the inflation rate during the year is 3%, what is the real rate of return on the bond?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "年票息為 1,000 × 9% = 90。一年後剩九年，因殖利率與票面利率相等，債券回到面額。\n資本損失為 100，票息收入為 90，合計損失 10。實質報酬須用名目報酬的成長倍數除以物價 成長倍數。",
+        "steps": [
+          "a. 一年後票面利率等於 YTM，價格 $1,000。",
+          "b. (90+1,000-1,100)/1,100 = -0.91%。",
+          "c. 實質報酬 = (1-0.0091)/1.03-1 = -3.8%。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch6-q24",
+      "setId": "fm-final-selected-ch6",
+      "number": 24,
+      "type": "calculation",
+      "question": "Ch6 | 24. Interest Rate Risk\n\nConsider two bonds, a three-year bond paying an annual coupon of 5% and a 10-year bond also with an annual coupon of 5%. Both currently sell at face value. Now suppose that the market interest rate rises to 10%. (LO6-3)\n\na. What is the new price of the three-year bond?\n\nb. What is the new price of the 10-year bond?\n\nc. Do you conclude that long-term or short-term bonds are more sensitive to a change in interest rates?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "兩張債券原本均以面額 1,000 交易，年票息為 50。市場利率升至 10% 後，原票息不變。\n三年期跌幅約 12.43%，十年期跌幅約 30.72%。遠期現金流受折現率變動的影響較大。",
+        "steps": [
+          "a. 50 × PVIFA(10%,3)+1,000/1.1^3 = $875.66。",
+          "b. 50 × PVIFA(10%,10)+1,000/1.1^10 = $692.77。",
+          "c. 長期債券對利率變動更敏感。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch8-q12",
+      "setId": "fm-final-selected-ch8",
+      "number": 12,
+      "type": "calculation",
+      "question": "Ch8 | 12. NPV/IRR\n\nA new computer system will require an initial outlay of $20,000, but it will increase the firm’s cash flows by $4,000 a year for each of the next eight years. (LO8-1)\n\na. Is the system worth installing if the required rate of return is 9%?\n\nb. What if the required return is 14%?\n\nc. How high can the discount rate be before you would reject the project?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "八年每年末收入相同，使用普通年金現值。先算未來收入現值，再扣除期初成本。\nIRR 是使 NPV 等於零的折現率；本題為一般投資型現金流，因此必要報酬率低於 IRR 時接受。",
+        "steps": [
+          "NPV = -20,000+4,000 × PVIFA(r,8)。",
+          "a. 9%：$2,139.28，接受。 b. 14%：-$1,444.54，拒絕。",
+          "c. NPV=0 時，PVIFA=5，IRR=11.81%；折現率高於 IRR 時拒絕。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch8-q13",
+      "setId": "fm-final-selected-ch8",
+      "number": 13,
+      "type": "calculation",
+      "question": "Ch8 | 13. NPV/IRR\n\nHere are the cash flows for a project under consideration: (LO8-1 and LO8-2)\n\n現金流量：C0 = −$6,750；C1 = +$4,500；C2 = +$18,000。\n\na. Calculate the project’s net present value for discount rates of 0, 50%, and 100%.\n\nb. What is the IRR of the project?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "第 0 年支出不用折現，第 1、2 年分別除以一次、二次折現因子。\n求 IRR 時令 x=1+r，可得 6,750x²-4,500x-18,000=0，取正的 x=2，因此 r=1。",
+        "steps": [
+          "a. NPV = -6,750+4,500/(1+r)+18,000/(1+r)^2。",
+          "0%：$15,750；50%：$4,250；100%：$0。",
+          "b. IRR = 100%。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch8-q15",
+      "setId": "fm-final-selected-ch8",
+      "number": 15,
+      "type": "calculation",
+      "question": "Ch8 | 15. NPV/IRR\n\nGrowth Enterprises believes its latest project, which will cost $80,000 to install, will generate a perpetual growing stream of cash flows. Cash flow at the end of the first year will be $5,000, and cash flows in future years are expected to grow indefinitely at an annual rate of 5%. (LO8-1 and LO8-2)\n\na. If the discount rate for this project is 10%, what is the project NPV?\n\nb. What is the project IRR?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "第一年末現金流為 5,000，之後每年成長 5%，適用成長永續年金 C1/(r-g)。\n求 IRR 時令現值等於 80,000，移項得到 r-g=0.0625。",
+        "steps": [
+          "a. NPV = -80,000+5,000/(10%-5%) = $20,000。",
+          "b. IRR = 5%+5,000/80,000 = 11.25%。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch8-q19",
+      "setId": "fm-final-selected-ch8",
+      "number": 19,
+      "type": "calculation",
+      "question": "Ch8 | 19. NPV/IRR\n\nConsider projects A and B: (LO8-2)\n\nA：C0 = −30,000；C1 = 21,000；C2 = 21,000；NPV（10%）= +$6,446。\n\nB：C0 = −50,000；C1 = 33,000；C2 = 33,000；NPV（10%）= +$7,273。\n\na. Calculate IRRs for A and B.\n\nb. Which project does the IRR rule suggest is better?\n\nc. Which project is really better?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "兩個專案均有兩年等額現金流。分別令年金現值等於初始成本，求出 IRR。\n若兩者互斥，應以增加股東財富的金額為準，而非只比較百分比報酬。",
+        "steps": [
+          "a. A：-30,000+21,000 × PVIFA(r,2)=0，IRR=25.69%；B：-50,000+33,000 ×PVIFA(r,2)=0， IRR=20.69%。",
+          "b. A 的 IRR 較高。",
+          "c. B 的 NPV 較高，選 B；增額 NPV = -20,000+12,000 × PVIFA(10%,2) = $826.45。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch8-q25",
+      "setId": "fm-final-selected-ch8",
+      "number": 25,
+      "type": "calculation",
+      "question": "Ch8 | 25. Profitability Index versus NPV\n\nConsider projects A and B with the following cash flows: (LO8-3)\n\nA：C0 = −$36；C1 = +$20；C2 = +$20；C3 = +$20。\n\nB：C0 = −50；C1 = +25；C2 = +25；C3 = +25。\n\na. Which project has the higher NPV if the discount rate is 10%?\n\nb. Which has the higher profitability index?\n\nc. Which project is most attractive to a firm that can raise an unlimited amount of funds to pay for its investment projects?\n\nd. Which project is most attractive to a firm that is limited in the funds it can raise?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "先算三年普通年金現值因子，再分別乘上每年現金流並扣除成本。\nPI 衡量每投入一元所增加的淨現值；資金有限時可用於比較資金使用效率。",
+        "steps": [
+          "a. A：20 × PVIFA(10%,3)-36 = $13.74；B：25 × PVIFA(10%,3)-50 = $12.17。A 較高。",
+          "b. 本題採用的定義 PI=NPV/初始投資：A=0.38；B=0.24。",
+          "c. 資金不限：A 的 NPV 較高，若只能選一項則選 A；若獨立則兩者皆接受。 d. 資金有限： 選 A。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch8-q33",
+      "setId": "fm-final-selected-ch8",
+      "number": 33,
+      "type": "calculation",
+      "question": "Ch8 | 33. Equivalent Annual Annuity\n\nA firm can lease a truck for four years at a cost of $30,000 annually. It can instead buy a truck at a cost of $80,000, with annual maintenance expenses of $10,000. The truck will be sold at the end of four years for $20,000. (LO8-5)\n\na. What is the equivalent annual cost of buying and maintaining the truck if the discount rate is 10%?\n\nb. Which is the better option: leasing or buying?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "購買方案包含期初車價、四年維修費，以及第四年出售收入（應扣除）。\n將成本現值除以四年年金現值因子，轉換成每年等值成本，才能與每年租金直接比較。",
+        "steps": [
+          "a. 成本現值 = 80,000+10,000 × PVIFA(10%,4)-20,000/1.1^4 = $98,038.38。",
+          "EAC = 成本現值/PVIFA(10%,4) = $30,928.25。",
+          "b. 租金每年 $30,000 較低，選租賃。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch8-q34",
+      "setId": "fm-final-selected-ch8",
+      "number": 34,
+      "type": "calculation",
+      "question": "Ch8 | 34. Equivalent Annual Annuity\n\nEcono-Cool air conditioners cost $300 to purchase, result in electricity bills of $150 per year, and last for five years. Luxury Air models cost $500, result in electricity bills of $100 per year, and last for eight years. The discount rate is 21%. (LO8-5)\n\na. What is the equivalent annual cost of the Econo-Cool model?\n\nb. What is the equivalent annual cost of the Luxury Air model?\n\nc. Which model is more cost-effective?\n\nd. Now you remember that the inflation rate is expected to be 10% per year for the foreseeable future. Redo parts (a) and (b).",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "兩款冷氣使用年限不同，不能只比較購買價格。將購買成本年金化，再加上每年電費。\n考慮通膨時，若成本以實質金額表示，使用費雪公式換算實質折現率。",
+        "steps": [
+          "a. Econo-Cool：300/PVIFA(21%,5)+150 = $252.53。",
+          "b. Luxury Air：500/PVIFA(21%,8)+100 = $234.21。",
+          "c. 選 Luxury Air。",
+          "d. 實質利率 = 1.21/1.10-1 = 10%；以10%重算，分別 $229.14、$193.72，仍選 LuxuryAir。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch9-q04",
+      "setId": "fm-final-selected-ch9",
+      "number": 4,
+      "type": "calculation",
+      "question": "Ch9 | 4. Cash Flows\n\nA new project will generate sales of $74 million, costs of $42 million, and depreciation expense of $10 million in the coming year. The firm’s tax rate is 30%. In Section 9.3, we described three methods for dealing with depreciation. Calculate cash flow for the year using: (LO9-2)\n\na. Method 1: Dollars in minus dollars out.\n\nb. Method 2: Adjusted accounting profits.\n\nc. Method 3: Add back depreciation tax shield.\n\nd. If the discount rate is 12%, what is the present value of the depreciation tax shield?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "折舊不是現金支出，但可減少所得稅。先求稅前營業利益與所得稅，再分別使用三種等價公式。\n折舊稅盾是折舊乘稅率；本題發生於一年後，因此需折現一期。",
+        "steps": [
+          "單位：百萬美元。EBIT=74-42-10=22；稅=6.6；淨利=15.4。",
+          "a. 74-42-6.6=25.4。",
+          "b. 15.4+10=25.4。",
+          "c. (74-42)×0.7+10×0.3=25.4。",
+          "d. 折舊稅盾現值=10×0.3/1.12=$2.68 million。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch9-q11",
+      "setId": "fm-final-selected-ch9",
+      "number": 11,
+      "type": "calculation",
+      "question": "Ch9 | 11. Equivalent Annual Cost\n\nGluon Inc. is considering the purchase of a new high pressure glueball. It can purchase the glueball for $120,000 and sell its old low-pressure glueball, which is fully depreciated, for $20,000. The new equipment has a 10-year useful life and will save $28,000 a year in expenses before tax. The opportunity cost of capital is 12%, and the firm’s tax rate is 21%. What is the equivalent annual saving from the purchase if Gluon can depreciate 100% of the investment immediately. (LO9-2)",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "新設備可立即全額折舊，因此稅盾在第 0 年取得。舊設備帳面價值為零，出售收入全部須課 稅。\n將十年稅後節省額折現，再扣除淨初始支出，最後將 NPV 年金化。",
+        "steps": [
+          "立即折舊稅盾=120,000×21%=25,200；舊機稅後售價=20,000×0.79=15,800。",
+          "淨初始支出=120,000-25,200-15,800=79,000；每年稅後節省=28,000×0.79=22,120。",
+          "NPV=-79,000+22,120×PVIFA(12%,10)=$45,982.93。",
+          "等值年節省=NPV/PVIFA(12%,10)=$8,138.25。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch9-q14",
+      "setId": "fm-final-selected-ch9",
+      "number": 14,
+      "type": "calculation",
+      "question": "Ch9 | 14. Project Evaluation\n\nRevenues generated by a new fad product are forecast as follows:\n\n年度收入：第1年 $40,000；第2年 $30,000；第3年 $20,000；第4年 $10,000；之後為 0。\n\nExpenses are expected to be 40% of revenues, and working capital required in each year is expected to be 20% of revenues in the following year. The product requires an immediate investment of $45,000 in plant and equipment. (LO9-2)\n\na. What is the initial investment in the product? Remember working capital.\n\nb. If the plant and equipment are depreciated over four years to a salvage value of zero using straight-line depreciation, and the firm’s tax rate is 40%, what are the project cash flows in each year?\n\nc. If the opportunity cost of capital is 12%, what is project NPV?\n\nd. What is project IRR?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "第 0 年除設備外還須準備第一年收入的 20% 作為營運資金。每年收入下降，因此每年末釋出  2,000。\n各年現金成本為收入的 40%，稅後營業現金流為收入的 36% 加折舊稅盾；再加入營運資金回 收。",
+        "steps": [
+          "a. 初始投資=45,000+40,000×20%=$53,000。",
+          "b. 年折舊11,250；營運資金逐年由8,000降至6,000、4,000、2,000、0，每年釋出2,000。",
+          "CF=收入×0.6×0.6+11,250×0.4+2,000。第1至4年分別 $20,900、$17,300、$13,700、$10,100。",
+          "c. 以12%逐年折現並扣53,000，NPV=-$4,377.71。",
+          "d. 令 NPV=0，IRR=7.50%。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch9-q17",
+      "setId": "fm-final-selected-ch9",
+      "number": 17,
+      "type": "calculation",
+      "question": "Ch9 | 17. Project Evaluation\n\nIlana Industries Inc. needs a new lathe. It can buy a new high-speed lathe for $1 million. The lathe will cost $35,000 per year to run, but it will save the firm $125,000 in labor costs and will be useful for 10 years. Suppose that, for tax purposes, the lathe is entitled to 100% bonus depreciation. At the end of the 10 years, the lathe can be sold for $100,000. The discount rate is 8%, and the corporate tax rate is 21%. What is the NPV of buying the new lathe? (LO9-2)",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "立即折舊產生 210,000 的稅盾，因此期初實際淨支出為 790,000。\n每年稅前淨節省 90,000，乘以 79% 得稅後節省；第十年出售時帳面價值為零，殘值須課稅。",
+        "steps": [
+          "初始淨支出=1,000,000×0.79=790,000；年節省=(125,000-35,000)×0.79=71,100；期末稅後殘 值=79,000。",
+          "NPV=-790,000+71,100×PVIFA(8%,10)+79,000/1.08^10=-$276,320.92。拒絕。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch9-q27",
+      "setId": "fm-final-selected-ch9",
+      "number": 27,
+      "type": "calculation",
+      "question": "Ch9 | 27. Cash Flows and Working Capital\n\nStudent Painters had revenues of $16,000 and expenses of $9,000 last summer. There were no depreciation expenses. However, the business reported the following changes in working capital:\n\n營運資金變動（年初 → 年末）：\n\n應收帳款：$1,200 → $4,500。\n\n應付帳款：$700 → $300。\n\nCalculate net cash flow for the business for this period. (LO9-4)",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "應收帳款增加代表部分收入尚未收到；應付帳款減少代表支付了以前的欠款。\n實收現金為 16,000-3,300=12,700；實付現金為 9,000+400=9,400。",
+        "steps": [
+          "應收增加3,300；應付減少400；NWC增加3,700。",
+          "CF=16,000-9,000-3,700=$3,300。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch10-q08",
+      "setId": "fm-final-selected-ch10",
+      "number": 8,
+      "type": "calculation",
+      "question": "Ch10 | 8. Sensitivity Analysis\n\nEmperor’s Clothes Fashions can invest $5 million in a new plant for producing invisible makeup. The plant has an expected life of five years, and expected sales are 6 million jars of makeup a year. Fixed costs are $2 million a year, and variable costs are $1 per jar. The product will be priced at $2 per jar. The plant will be depreciated straight-line over five years to a salvage value of zero. The opportunity cost of capital is 10%, and the tax rate is 40%. (LO10-3)\n\na. What is project NPV under these base-case assumptions?\n\nb. What is NPV if variable costs turn out to be $1.20 per jar?\n\nc. What is NPV if fixed costs turn out to be $1.5 million per year?\n\nd. At what price per jar would project NPV equal zero?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "基準收入 12 百萬、變動成本 6 百萬、固定成本 2 百萬，折舊 1 百萬。\n每個情境只更改指定變數。損益兩平價格則令年現金流等於 5/PVIFA(10%,5)。",
+        "steps": [
+          "單位百萬美元。年折舊1；OCF=(收入-現金成本)×0.6+0.4。",
+          "a. OCF=2.8，NPV=-5+2.8×PVIFA(10%,5)=$5.61 million。",
+          "b. OCF=2.08，NPV=$2.88 million。",
+          "c. OCF=3.1，NPV=$6.75 million。",
+          "d. 令 (3.6P-4.4)×PVIFA(10%,5)=5，P=$1.59。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch10-q10",
+      "setId": "fm-final-selected-ch10",
+      "number": 10,
+      "type": "calculation",
+      "question": "Ch10 | 10. Break-Even Analysis\n\nThe following estimates have been prepared for a project:\n\nFixed costs: $20,000\n\nDepreciation: $10,000\n\nSales price: $2\n\nAccounting break-even: 60,000 units\n\nWhat must be the variable cost per unit? (LO10-3)",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "會計損益兩平時 EBIT=0，總貢獻毛利必須剛好補足固定成本與折舊。\n每單位貢獻毛利為 30,000/60,000=0.50，因此從售價扣除此金額。",
+        "steps": [
+          "60,000×(2-V)-20,000-10,000=0；V=$1.50。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch10-q11",
+      "setId": "fm-final-selected-ch10",
+      "number": 11,
+      "type": "calculation",
+      "question": "Ch10 | 11. Break-Even Analysis\n\nDime a Dozen Diamonds makes synthetic diamonds by treating carbon. Each diamond can be sold for $100. The materials cost for a standard diamond is $40. The fixed costs incurred each year for factory upkeep and administrative expenses are $200,000. The machinery costs $1 million and is depreciated straight-line over 10 years to a salvage value of zero. (LO10-3)\n\na. What is the accounting break-even level of sales in terms of number of diamonds sold?\n\nb. What is the NPV break-even level of sales assuming a tax rate of 21%, a 10-year project life, and a discount rate of 12%?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "每顆貢獻毛利為 60，年折舊為 100,000。會計兩平只要求 EBIT=0。\nNPV 兩平則要求年現金流足以回收初始投資及資金成本，先求必要年金，再代入 OCF 方程。",
+        "steps": [
+          "a. Q=(200,000+100,000)/(100-40)=5,000顆。",
+          "b. OCF=47.4Q-137,000；令 OCF×PVIFA(12%,10)=1,000,000，Q 約6,624顆。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch10-q14",
+      "setId": "fm-final-selected-ch10",
+      "number": 14,
+      "type": "calculation",
+      "question": "Ch10 | 14. NPV Break-Even Analysis\n\nModern Artifacts can produce keepsakes that will be sold for $80 each. Nondepreciation fixed costs are $1,000 per year, and variable costs are $60 per unit. The initial investment of $3,000 will be depreciated straight-line over its useful life of five years to a final value of zero, and the discount rate is 10%. (LO10-3)\n\na. What is the accounting break-even level of sales if the firm pays no taxes?\n\nb. What is the NPV break-even level of sales if the firm pays no taxes?\n\nc. What is the accounting break-even level of sales if the firm’s tax rate is 40%?\n\nd. What is the NPV break-even level of sales if the firm’s tax rate is 40%?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "會計兩平要求稅前利潤為零，因此稅率不影響其銷量。NPV 兩平需要每年現金流約 791.39。\n有稅時，現金流為稅後貢獻扣除固定成本，再加上折舊稅盾。",
+        "steps": [
+          "折舊600，單位貢獻20。",
+          "a. Q=(1,000+600)/20=80件。",
+          "b. 20Q-1,000=3,000/PVIFA(10%,5)，Q=89.57，約90件。",
+          "c. 稅率不影響會計損益兩平，80件。",
+          "d. (20Q-1,000)×0.6+240=3,000/PVIFA(10%,5)，Q=95.95，約96件。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch10-q19",
+      "setId": "fm-final-selected-ch10",
+      "number": 19,
+      "type": "calculation",
+      "question": "Ch10 | 19. Operating Leverage\n\n沿用第14題：單價 $80、單位變動成本 $60、每年固定成本 $1,000；設備成本 $3,000，使用5年、直線折舊至0（年折舊 $600）。\n\n(LO10-4)\n\na. What is the degree of operating leverage of Modern Artifacts (in Problem 14) when sales are $7,000?\n\nb. What is the degree of operating leverage when sales are $12,000?\n\nc. Why is operating leverage different at these two levels of sales?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "沿用第 14 題：變動成本率為 60/80=75%，貢獻毛利率為 25%，固定成本與折舊共 1,600。\nDOL=貢獻毛利/EBIT，亦可寫成 1+(固定成本+折舊)/EBIT。",
+        "steps": [
+          "a. EBIT=7,000-5,250-1,000-600=150；DOL=1+1,600/150=11.67。",
+          "b. EBIT=12,000-9,000-1,000-600=1,400；DOL=1+1,600/1,400=2.14。",
+          "c. 利潤較低時，相同銷售變化造成較大的利潤百分比變動。"
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "fm-final-selected-ch10-q21",
+      "setId": "fm-final-selected-ch10",
+      "number": 21,
+      "type": "calculation",
+      "question": "Ch10 | 21. Operating Leverage\n\nA project has fixed costs of $1,000 per year, depreciation charges of $500 a year, annual revenue of $6,000, and variable costs equal to two-thirds of revenues. (LO10-4)\n\na. If sales increase by 10%, what will be the increase in pretax profits?\n\nb. What is the degree of operating leverage of this project?",
+      "options": [
+        "答對",
+        "需複習"
+      ],
+      "correctIndex": 0,
+      "explanation": {
+        "concept": "原變動成本為 6,000×2/3=4,000。銷售提高後收入為 6,600，變動成本為 4,400，固定成本與 折舊不變。\n新利潤為 700，較原本 500 增加 200；營運槓桿衡量利潤變動率相對銷售變動率。",
+        "steps": [
+          "a. 原利潤=6,000-4,000-1,000-500=500；銷售增加600，變動成本增加400，利潤增加200，即 40%。",
+          "b. DOL=40%/10%=4。"
+        ],
+        "note": null
+      }
+    }
+  ]
+}

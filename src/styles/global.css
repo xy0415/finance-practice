@@ -130,3 +130,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .exam-progress .seg-wrong{background:var(--red)}
 @media(max-width:900px){.home-ledger{margin-bottom:34px;padding-top:14px}.tick{width:7px;height:18px}.ledger-stats{gap:6px 18px}}
 @media(prefers-reduced-motion:reduce){.tick,.exam-card{animation:none}}
+
+.calculation-actions{padding-bottom:8px}.calculation-actions>button,.self-review button{min-height:44px;max-width:100%;white-space:normal}.calculation-actions p{font-size:13px;line-height:1.8}.self-review{display:flex;flex-wrap:wrap;gap:12px}.concept{white-space:pre-wrap}
+
+.unit-header>div:first-child{min-width:0}.unit-progress{flex-shrink:0;white-space:nowrap}

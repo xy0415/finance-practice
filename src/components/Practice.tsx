@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 type Explanation = { concept: string; steps: string[]; note: string | null };
 type Question = {
   id: string; setId: string; number: number; question: string;
+  type?: 'calculation';
   options: string[]; correctIndex: number; explanation: Explanation;
 };
 type QuizSet = { id: string; group: string; title: string; shortTitle: string; source?: string };
@@ -46,6 +47,7 @@ export default function Practice() {
   const [answers, setAnswers] = useState<Answers>({});
   const [loaded, setLoaded] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const [revealedId, setRevealedId] = useState<string | null>(null);
 
   useEffect(() => {
     let saved: SavedState = { answers: {} };
@@ -188,6 +190,8 @@ export default function Practice() {
   const q = list[Math.min(position, list.length - 1)];
   const selected = answers[q.id];
   const answered = selected !== undefined;
+  const calculation = q.type === 'calculation';
+  const revealed = answered || (calculation && revealedId === q.id);
   const correct = selected === q.correctIndex;
   const completed = list.filter(item => answers[item.id] !== undefined).length;
   const groups: { name: string; sets: QuizSet[] }[] = [];
@@ -197,7 +201,10 @@ export default function Practice() {
   }
   const chooseSet = (id: string) => { setSetId(id); setPosition(0); };
   const moveTo = (index: number) => { setPosition(index); if (window.matchMedia('(max-width: 900px)').matches) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); };
-  const retry = () => setAnswers(old => { const copy = { ...old }; delete copy[q.id]; return copy; });
+  const retry = () => {
+    setRevealedId(null);
+    setAnswers(old => { const copy = { ...old }; delete copy[q.id]; return copy; });
+  };
 
   return <div className="app-shell">
     <a className="skip-link" href="#question">跳至題目</a>
@@ -230,9 +237,17 @@ export default function Practice() {
         <nav className="question-nav" aria-label="題號切換">{list.map((item, i) => <button key={item.id} onClick={() => moveTo(i)} className={cn('question-number', i === position && 'current', answers[item.id] !== undefined && (answers[item.id] === item.correctIndex ? 'is-correct' : 'is-wrong'))} aria-label={`第 ${i + 1} 題${answers[item.id] === undefined ? '，未作答' : answers[item.id] === item.correctIndex ? '，答對' : '，答錯'}`} aria-current={i === position ? 'step' : undefined}>{i + 1}</button>)}</nav>
         <div className="practice-grid">
           <section id="question" className="question-card glass" aria-labelledby="question-title" tabIndex={-1}>
-            <div className="card-heading"><span>第 {String(position + 1).padStart(2, '0')} 題</span><span className="muted">單選</span></div>
+            <div className="card-heading"><span>{calculation ? `課本第 ${q.number} 題` : `第 ${String(position + 1).padStart(2, '0')} 題`}</span><span className="muted">{calculation ? '計算題・自行核對' : '單選'}</span></div>
             <h3 id="question-title">{q.question}</h3>
-            <div className="options" role="group" aria-label="答案選項" key={q.id}>
+            {calculation ? <div className="calculation-actions" key={q.id}>
+              {!revealed ? <Button onClick={() => setRevealedId(q.id)}>查看答案與詳解</Button> : !answered ? <>
+                <p className="muted">核對後，記錄這題的練習結果。</p>
+                <div className="self-review" role="group" aria-label="自行核對結果">
+                  <Button variant="outline" onClick={() => setAnswers(old => ({ ...old, [q.id]: 0 }))}><Check size={16} />答對</Button>
+                  <Button variant="outline" onClick={() => setAnswers(old => ({ ...old, [q.id]: 1 }))}><RotateCcw size={16} />需複習</Button>
+                </div>
+              </> : null}
+            </div> : <div className="options" role="group" aria-label="答案選項" key={q.id}>
               {q.options.map((option, i) => {
                 const isRight = answered && i === q.correctIndex;
                 const isWrong = answered && i === selected && !isRight;
@@ -241,13 +256,13 @@ export default function Practice() {
                   {isRight ? <span className="answer-mark"><Check size={18} /><span className="sr-only">正確答案</span></span> : isWrong ? <span className="answer-mark"><X size={18} /><span className="sr-only">選錯的答案</span></span> : null}
                 </button>;
               })}
-            </div>
-            <div className="question-footer"><div className={cn('result', answered && (correct ? 'text-correct' : 'text-wrong'))} role="status" aria-live="polite">{answered ? (correct ? <><Check size={16} />答對</> : <><X size={16} />答錯，正確答案為 {String.fromCharCode(65 + q.correctIndex)}</>) : ''}</div>{answered && <Button variant="ghost" size="sm" onClick={retry} className="retry"><RotateCcw size={14} />重做此題</Button>}</div>
+            </div>}
+            <div className="question-footer"><div className={cn('result', answered && (correct ? 'text-correct' : 'text-wrong'))} role="status" aria-live="polite">{answered ? (correct ? <><Check size={16} />{calculation ? '自行核對：答對' : '答對'}</> : <><X size={16} />{calculation ? '自行核對：需複習' : `答錯，正確答案為 ${String.fromCharCode(65 + q.correctIndex)}`}</>) : ''}</div>{answered && <Button variant="ghost" size="sm" onClick={retry} className="retry"><RotateCcw size={14} />重做此題</Button>}</div>
             <div className="pagination"><Button variant="outline" disabled={position === 0} onClick={() => moveTo(position - 1)}><ChevronLeft size={16} />上一題</Button><span>{position + 1} / {list.length}</span><Button disabled={position === list.length - 1} onClick={() => moveTo(position + 1)}>下一題<ChevronRight size={16} /></Button></div>
           </section>
-          <section className={cn('explanation-card glass', !answered && 'explanation-empty')} aria-labelledby="explanation-title" aria-live="polite">
-            <div className="card-heading"><h3 id="explanation-title">詳解</h3>{answered && <span className="explanation-answer">答案 {String.fromCharCode(65 + q.correctIndex)}</span>}</div>
-            {!answered ? <div className="empty-explanation"><BookOpen size={28} strokeWidth={1.2} /><p>作答後顯示詳解</p></div> : <div className="explanation-body" key={q.id}>
+          <section className={cn('explanation-card glass', !revealed && 'explanation-empty')} aria-labelledby="explanation-title" aria-live="polite">
+            <div className="card-heading"><h3 id="explanation-title">詳解</h3>{revealed && <span className="explanation-answer">{calculation ? '計算過程與答案' : `答案 ${String.fromCharCode(65 + q.correctIndex)}`}</span>}</div>
+            {!revealed ? <div className="empty-explanation"><BookOpen size={28} strokeWidth={1.2} /><p>{calculation ? '完成計算後，點選查看答案與詳解' : '作答後顯示詳解'}</p></div> : <div className="explanation-body" key={q.id}>
               <p className="concept">{q.explanation.concept}</p>
               <ol className="steps">{q.explanation.steps.map((step, i) => <li key={i}><span className="step-index">{i + 1}</span><p>{step}</p></li>)}</ol>
               {q.explanation.note && <div className="question-note"><span>題目補充</span><p>{q.explanation.note}</p>{q.question.includes('營業租賃') && <a href="https://www.ifrs.org/issued-standards/list-of-standards/ifrs-16-leases/" target="_blank" rel="noreferrer">IFRS 16 原文<ArrowUpRight size={12} /></a>}</div>}
