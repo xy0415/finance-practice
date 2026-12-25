@@ -60,12 +60,11 @@ test('新版期末勾選計算題22題、章節範圍及自行核對資料完整
  assert.ok(selected.questions.find(q=>q.id==='fm-final-selected-ch10-q19').question.includes('年折舊 $600'));
 });
 
-test('答案核對：未明示面額、定義與整數門檻有清楚前提',()=>{
+test('依教師參考解答：面額1000與原答案取位',()=>{
  const selected=exams.find(e=>e.exam.id==='financial-management-final-selected');
+ for(const q of selected.questions.filter(q=>q.setId.endsWith('ch6')))assert.ok(q.explanation.concept.includes('依老師參考解答，以每張面額1,000美元計算'));
  const find=(ch,n)=>selected.questions.find(q=>q.id===`fm-final-selected-ch${ch}-q${String(n).padStart(2,'0')}`);
- for(const n of [4,6,16,24])assert.ok(find(6,n).explanation.note);
- assert.ok(find(6,4).explanation.steps.some(s=>s.includes('0.08F')));
- assert.ok(find(6,16).explanation.steps.some(s=>s.includes('無法唯一確定')));
- assert.ok(find(8,25).explanation.note.includes('NPV/初始投資'));
- assert.ok(find(10,11).explanation.steps.some(s=>s.includes('6,625')));
+ assert.ok(find(8,33).explanation.steps[0].includes('98,038.38'));
+ assert.ok(find(9,17).explanation.steps.some(s=>s.includes('276,320.92')));
+ assert.ok(find(10,11).explanation.steps.some(s=>s.includes('約6,624顆')));
 });
