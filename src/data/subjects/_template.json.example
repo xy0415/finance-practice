@@ -1,4 +1,5 @@
 {
+  "term": "二上",
   "subject": {
     "id": "economics",
     "name": "經濟學",
@@ -7,6 +8,7 @@
   "exam": {
     "id": "economics-midterm",
     "title": "期中考",
+    "type": "期中",
     "description": "第 1–5 章刷題與詳解",
     "order": 1
   },
