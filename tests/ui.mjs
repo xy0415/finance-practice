@@ -26,7 +26,14 @@ try{
   await page.locator('.exam-card',{hasText:'二上期末考'}).click();
   await page.locator('#question [data-option]').first().waitFor();
   // Wait for hydration, then verify real UI actions and answers.
-  await page.locator('#question [data-option]').last().click();await page.getByRole('button',{name:'重做此題'}).click();
+  await page.locator('#question [data-option]').last().click();
+  // 誤觸改選：選取只高亮不判分，可改選，送出才判分
+  assert.equal(await page.locator('.option-chosen').count(),1);
+  assert.equal(await page.locator('.answer-correct').count(),0);
+  await page.locator('#question [data-option]').first().click();
+  assert.equal(await page.locator('.option-chosen').getAttribute('data-option'),'0');
+  await page.getByRole('button',{name:'送出答案'}).click();
+  await page.getByRole('button',{name:'重做此題'}).click();
   const selectSet=async id=>{
    if(viewport.width<=900)await page.locator('#unit-select').selectOption(id);
    else{const idx=sets.findIndex(s=>s.id===id);await page.locator('.set-button').nth(idx).click();}
@@ -42,6 +49,8 @@ try{
     for(let i=0;i<q.options.length;i++)assert.equal(await buttons.nth(i).locator('.option-text').innerText(),q.options[i]);
     const wrong=(q.correctIndex+1)%q.options.length;
     await buttons.nth(wrong).click();
+    assert.equal(await page.locator('.answer-wrong').count(),0); // 未送出不判分
+    await page.getByRole('button',{name:'送出答案'}).click();
     assert.equal(await page.locator('.answer-wrong').count(),1);assert.equal(await page.locator('.answer-correct').count(),1);
     assert.equal(await page.locator('.answer-correct').getAttribute('data-option'),String(q.correctIndex));
     assert.equal(await page.locator('.answer-wrong').getAttribute('data-option'),String(wrong));
@@ -50,7 +59,7 @@ try{
     assert.equal(colors.correct,'rgb(92, 112, 80)');assert.equal(colors.wrong,'rgb(160, 95, 78)');
     const overflow=await page.evaluate(()=>({doc:document.documentElement.scrollWidth,width:innerWidth,bad:[...document.querySelectorAll('.option-text,.steps p,#question-title,.question-note p')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent.slice(0,40))}));
     assert.ok(overflow.doc<=overflow.width,JSON.stringify({viewport,q:q.id,overflow}));assert.deepEqual(overflow.bad,[],q.id);
-    await page.getByRole('button',{name:'重做此題'}).click();await buttons.nth(q.correctIndex).click();
+    await page.getByRole('button',{name:'重做此題'}).click();await buttons.nth(q.correctIndex).click();await page.getByRole('button',{name:'送出答案'}).click();
     assert.equal(await page.locator('.answer-wrong').count(),0);assert.equal(await page.locator('.answer-correct').count(),1);
     assert.match(await page.locator('[role=status]').innerText(),/答對/);count++;
    }
