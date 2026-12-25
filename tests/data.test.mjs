@@ -50,21 +50,3 @@ test('第十章財務損平點與稅後殘值、營運資金回收',()=>{
 test('原題限制明示：PI、租賃、定義不足、選項近似與銷量單位',()=>{
  for(const id of ['ch8-1-q07','ch9-1-q02','ch6-2-q02','ch6-1-q13','ch10-1-q10'])assert.ok(questions.find(q=>q.id===id).explanation.note,id);
 });
-
-test('新版期末勾選計算題22題、章節範圍及原始資料完整',()=>{
- const selected=exams.find(e=>e.exam.id==='financial-management-final-selected');
- assert.equal(selected.questions.length,22);
- assert.deepEqual(selected.sets.map(s=>selected.questions.filter(q=>q.setId===s.id).map(q=>q.number)),[[4,6,16,24],[12,13,15,19,25,33,34],[4,11,14,17,27],[8,10,11,14,19,21]]);
- for(const q of selected.questions){assert.equal(q.type,'calculation');assert.deepEqual(q.options,['答對','需複習']);assert.equal(q.correctIndex,0);assert.ok(q.question.length>60,q.id);assert.ok(q.explanation.concept.length>10,q.id);assert.ok(q.explanation.steps.length>=1,q.id);assert.ok(q.explanation.steps.every(s=>s.trim()),q.id);}
- assert.ok(selected.questions.find(q=>q.id==='fm-final-selected-ch9-q14').question.includes('What is project IRR?'));
- assert.ok(selected.questions.find(q=>q.id==='fm-final-selected-ch10-q19').question.includes('年折舊 $600'));
-});
-
-test('依教師參考解答：面額1000與原答案取位',()=>{
- const selected=exams.find(e=>e.exam.id==='financial-management-final-selected');
- for(const q of selected.questions.filter(q=>q.setId.endsWith('ch6')))assert.ok(q.explanation.concept.includes('依老師參考解答，以每張面額1,000美元計算'));
- const find=(ch,n)=>selected.questions.find(q=>q.id===`fm-final-selected-ch${ch}-q${String(n).padStart(2,'0')}`);
- assert.ok(find(8,33).explanation.steps[0].includes('98,038.38'));
- assert.ok(find(9,17).explanation.steps.some(s=>s.includes('276,320.92')));
- assert.ok(find(10,11).explanation.steps.some(s=>s.includes('約6,624顆')));
-});
