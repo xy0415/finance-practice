@@ -26,8 +26,9 @@ type Question = {
 };
 type QuizSet = { id: string; group: string; title: string; shortTitle: string; source?: string };
 type ExamData = {
+  term?: string;
   subject: { id: string; name: string; order?: number };
-  exam: { id: string; title: string; description?: string; order?: number };
+  exam: { id: string; title: string; type?: string; description?: string; order?: number };
   sets: QuizSet[];
   questions: Question[];
 };
@@ -38,6 +39,15 @@ const exams: ExamData[] = Object.values(modules).sort((a, b) =>
   a.subject.name.localeCompare(b.subject.name, 'zh-Hant') ||
   (a.exam.order ?? 99) - (b.exam.order ?? 99) ||
   a.exam.title.localeCompare(b.exam.title, 'zh-Hant'));
+// 學期排序：一上<一下<二上<…，未分類最後
+const termRank = (t: string) => {
+  const m = t.match(/^([一二三四五六])([上下])$/);
+  return m ? '一二三四五六'.indexOf(m[1]) * 2 + (m[2] === '下' ? 1 : 0) : 999;
+};
+const examTerm = (e: ExamData) => e.term || '未分類';
+const allTerms = [...new Set(exams.map(examTerm))].sort((a, b) => termRank(a) - termRank(b) || a.localeCompare(b, 'zh-Hant'));
+const latestTerm = allTerms.filter(t => t !== '未分類').at(-1) || allTerms.at(-1) || '全部';
+
 const allQuestions = exams.flatMap(e => e.questions);
 const totalQuestions = allQuestions.length;
 const questionById = new Map(allQuestions.map(q => [q.id, q]));
@@ -135,6 +145,11 @@ export default function Practice() {
   const [query, setQuery] = useState('');
   const [panel, setPanel] = useState<null | 'settings' | 'formulas' | 'import'>(null);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
+  const [termFilter, setTermFilter] = useState<string>(() => {
+    try { return (typeof window !== 'undefined' && localStorage.getItem('quiz-hub-term')) || latestTerm; } catch { return latestTerm; }
+  });
+  const [expandedTerms, setExpandedTerms] = useState<Record<string, boolean>>({});
+  const [homeQuery, setHomeQuery] = useState('');
   const [resume, setResume] = useState<{ examId: string; setId: string; position: number } | null>(null);
   // 模擬考
   const [mockIds, setMockIds] = useState<string[] | null>(null);
@@ -376,37 +391,99 @@ export default function Practice() {
               <ChevronRight size={15} />
             </button>
           )}
+          {reviewCount > 0 && (() => {
+            const target = exams.find(e => e.questions.some(q => meta[q.id]?.inReview));
+            return target ? <button type="button" className="resume-button review-entry" onClick={() => {
+              openExam(target);
+              setTimeout(() => setMode('review'), 50);
+            }}>錯題複習（{reviewCount} 題）<ChevronRight size={15} /></button> : null;
+          })()}
         </section>
-        {subjects.map((subject, si) => (
-          <section className="subject-block" key={subject.id} aria-labelledby={`subject-${subject.id}`}>
-            <div className="subject-heading">
-              <h3 id={`subject-${subject.id}`}><span className="subject-index">{String(si + 1).padStart(2, '0')}</span>{subject.name}</h3>
-              <span>{subject.exams.length} 份題庫，{subject.exams.reduce((n, e) => n + e.questions.length, 0)} 題</span>
+        <div className="term-chips" role="group" aria-label="學期篩選">
+          {['全部', ...allTerms].map(t => (
+            <button type="button" key={t} className={`chip${termFilter === t ? ' on' : ''}`}
+              aria-pressed={termFilter === t}
+              onClick={() => { setTermFilter(t); try { localStorage.setItem('quiz-hub-term', t); } catch { /* ignore */ } }}>
+              {t}
+            </button>
+          ))}
+        </div>
+        <div className="search-box home-search">
+          <Search size={15} />
+          <input value={homeQuery} placeholder="搜尋全部科目題目…" aria-label="搜尋全部科目題目"
+            onChange={e => setHomeQuery(e.target.value)} />
+          {homeQuery && <button type="button" aria-label="清除搜尋" onClick={() => setHomeQuery('')}><X size={14} /></button>}
+        </div>
+        {homeQuery.trim() && (() => {
+          const kw = homeQuery.trim().toLowerCase();
+          const hits = exams.flatMap(e => e.questions
+            .filter(q => (q.question + ' ' + (q.stem || '') + ' ' + (q.parts || []).map(pt => pt.prompt || '').join(' ')).toLowerCase().includes(kw))
+            .map(q => ({ e, q }))).slice(0, 20);
+          return <div className="home-search-results">
+            {hits.length === 0 && <p className="mode-note">找不到符合「{homeQuery.trim()}」的題目。</p>}
+            {hits.map(({ e, q }) => (
+              <button type="button" key={q.id} className="mock-review-row" onClick={() => {
+                openExam(e);
+                setTimeout(() => { setQuery(homeQuery.trim()); setPosition(0); }, 50);
+              }}>
+                <span className="search-hit-meta">{examTerm(e)}・{e.subject.name}・{e.exam.title}</span>
+                <span className="mock-review-q">{q.question.split('\n')[0]}</span>
+                <ChevronRight size={15} />
+              </button>
+            ))}
+          </div>;
+        })()}
+        {(termFilter === '全部' ? allTerms : allTerms.filter(t => t === termFilter)).map(term => {
+          const termExams = exams.filter(e => examTerm(e) === term);
+          const collapsed = termFilter === '全部' && term !== latestTerm && !expandedTerms[term];
+          const termSubjects = subjects
+            .map(s => ({ ...s, exams: s.exams.filter(e => examTerm(e) === term) }))
+            .filter(s => s.exams.length > 0);
+          return <section className="term-block" key={term} aria-label={`${term}學期`}>
+            <div className="term-heading">
+              <h3>{term}</h3>
+              <span>{termExams.length} 份題庫，{termExams.reduce((n, e) => n + e.questions.length, 0)} 題</span>
+              {termFilter === '全部' && term !== latestTerm && (
+                <button type="button" className="tool-button" aria-expanded={!collapsed}
+                  onClick={() => setExpandedTerms(old => ({ ...old, [term]: collapsed }))}>
+                  {collapsed ? '展開' : '收合'}
+                </button>
+              )}
             </div>
-            <div className="exam-grid">
-              {subject.exams.map((e, ei) => {
-                const done = e.questions.filter(q => qDone(q)).length;
-                const right = e.questions.filter(q => qRight(q)).length;
-                const wrong = done - right;
-                return <button type="button" key={e.exam.id} className="exam-card glass" style={{ animationDelay: `${ei * 70}ms` }} onClick={() => openExam(e)}>
-                  <span className="exam-card-top">
-                    <span className="exam-title"><span className="exam-index">{String(ei + 1).padStart(2, '0')}</span>{e.exam.title}</span>
-                    <ChevronRight size={18} className="exam-arrow" />
-                  </span>
-                  {e.exam.description && <span className="exam-desc">{e.exam.description}</span>}
-                  <span className="exam-meta">
-                    <span>{e.sets.length} 個單元，{e.questions.length} 題</span>
-                    <span>{done > 0 ? `已作答 ${done} 題，答對 ${right} 題，正確率 ${Math.round(right / done * 100)}%` : '尚未作答'}</span>
-                  </span>
-                  <span className="exam-progress segmented" role="progressbar" aria-label={`${e.exam.title}作答進度`} aria-valuemin={0} aria-valuemax={e.questions.length} aria-valuenow={done}>
-                    <span className="seg-right" style={{ width: `${e.questions.length ? right / e.questions.length * 100 : 0}%` }} />
-                    <span className="seg-wrong" style={{ width: `${e.questions.length ? wrong / e.questions.length * 100 : 0}%` }} />
-                  </span>
-                </button>;
-              })}
-            </div>
-          </section>
-        ))}
+            {!collapsed && termSubjects.map((subject, si) => (
+              <section className="subject-block" key={subject.id} aria-labelledby={`subject-${term}-${subject.id}`}>
+                <div className="subject-heading">
+                  <h3 id={`subject-${term}-${subject.id}`}><span className="subject-index">{String(si + 1).padStart(2, '0')}</span>{subject.name}</h3>
+                  <span>{subject.exams.length} 份題庫，{subject.exams.reduce((n, e) => n + e.questions.length, 0)} 題</span>
+                </div>
+                <div className="exam-grid">
+                  {subject.exams.map((e, ei) => {
+                    const done = e.questions.filter(q => qDone(q)).length;
+                    const right = e.questions.filter(q => qRight(q)).length;
+                    const wrong = done - right;
+                    const review = e.questions.filter(q => meta[q.id]?.inReview).length;
+                    return <button type="button" key={e.exam.id} className="exam-card glass" style={{ animationDelay: `${ei * 70}ms` }} onClick={() => openExam(e)}>
+                      <span className="exam-card-top">
+                        <span className="exam-title"><span className="exam-index">{String(ei + 1).padStart(2, '0')}</span>{e.exam.title}</span>
+                        {e.exam.type && <span className="exam-type-tag">{e.exam.type}</span>}
+                        <ChevronRight size={18} className="exam-arrow" />
+                      </span>
+                      {e.exam.description && <span className="exam-desc">{e.exam.description}</span>}
+                      <span className="exam-meta">
+                        <span>{e.sets.length} 個單元，{e.questions.length} 題</span>
+                        <span>{done > 0 ? `已作答 ${done} 題，答對 ${right} 題，正確率 ${Math.round(right / done * 100)}%` : '尚未作答'}{review > 0 ? `，錯題 ${review} 題` : ''}</span>
+                      </span>
+                      <span className="exam-progress segmented" role="progressbar" aria-label={`${e.exam.title}作答進度`} aria-valuemin={0} aria-valuemax={e.questions.length} aria-valuenow={done}>
+                        <span className="seg-right" style={{ width: `${e.questions.length ? right / e.questions.length * 100 : 0}%` }} />
+                        <span className="seg-wrong" style={{ width: `${e.questions.length ? wrong / e.questions.length * 100 : 0}%` }} />
+                      </span>
+                    </button>;
+                  })}
+                </div>
+              </section>
+            ))}
+          </section>;
+        })}
         <footer className="home-footer">{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
       </main>
       {panels}
