@@ -21,7 +21,8 @@ try{
    const qs=data.questions.filter(q=>q.setId===s.id);
    for(let i=0;i<qs.length;i++){
     const q=qs[i];await page.locator('.question-number').nth(i).click();
-    assert.equal(await page.locator('#question-title').innerText(),q.question);
+    assert.equal(await page.locator('#question-title').innerText(),q.translation||q.question);
+    if(q.translation){await page.locator('.original-question summary').click();assert.equal(await page.locator('.original-question p').innerText(),q.question);await page.locator('.original-question summary').click();}
     assert.equal(await page.locator('.explanation-body').count(),0);
     await page.getByRole('button',{name:'查看答案與詳解',exact:true}).click();
     assert.equal(await page.locator('.concept').innerText(),q.explanation.concept);

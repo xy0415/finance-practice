@@ -11,6 +11,7 @@ type Explanation = { concept: string; steps: string[]; note: string | null };
 type Question = {
   id: string; setId: string; number: number; question: string;
   type?: 'calculation';
+  translation?: string;
   options: string[]; correctIndex: number; explanation: Explanation;
 };
 type QuizSet = { id: string; group: string; title: string; shortTitle: string; source?: string };
@@ -238,7 +239,11 @@ export default function Practice() {
         <div className="practice-grid">
           <section id="question" className="question-card glass" aria-labelledby="question-title" tabIndex={-1}>
             <div className="card-heading"><span>{calculation ? `課本第 ${q.number} 題` : `第 ${String(position + 1).padStart(2, '0')} 題`}</span><span className="muted">{calculation ? '計算題・自行核對' : '單選'}</span></div>
-            <h3 id="question-title">{q.question}</h3>
+            <h3 id="question-title">{q.translation || q.question}</h3>
+            {q.translation && <details className="original-question">
+              <summary>英文原題</summary>
+              <p>{q.question}</p>
+            </details>}
             {calculation ? <div className="calculation-actions" key={q.id}>
               {!revealed ? <Button onClick={() => setRevealedId(q.id)}>查看答案與詳解</Button> : !answered ? <>
                 <p className="muted">核對後，記錄這題的練習結果。</p>
