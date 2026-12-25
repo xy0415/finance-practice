@@ -48,3 +48,13 @@ npm run pages
 `npm test` 驗證每份題庫格式（科目／考試／單元／題目 id 不重複、每題有唯一答案與詳解）及財管題庫的計算核對。`npm run test:ui` 使用 @sparticuz/chromium，在 1440、390、320 像素寬度從首頁進入題庫逐題測試作答、顏色、詳解、單元切換、溢出及進度保存；需能執行 Linux Chromium。
 
 發布採 GitHub Pages：`main` 分支的 `/docs`。原始碼保留於 `src/`，發布產物保留於 `docs/`；不需伺服器或秘密金鑰。修改後執行 `npm run pages` 並提交，GitHub Pages 會重新部署。可從提交歷史還原版本。驗證紀錄見 [VERIFICATION.md](VERIFICATION.md)。
+
+
+## 學期與考試類型欄位
+
+題庫 JSON 可加兩個欄位，首頁會依「學期 → 科目 → 考試 → 單元」分類：
+
+- `term`（最外層）：學期，如 `"二上"`、`"二下"`、`"三上"`。首頁學期篩選 chips 依資料自動產生；缺欄位歸入「未分類」。
+- `exam.type`：考試類型，如 `"期中"`、`"期末"`、`"小考"`、`"作業"`、`"練習"`，顯示為考試列上的標籤；缺欄位不顯示標籤。
+
+範例見 `src/data/subjects/_template.json.example`。
