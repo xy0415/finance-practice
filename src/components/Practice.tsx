@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, Check, X, RotateCcw, ArrowUpRight, ArrowLeft } from 'lucide-react';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
+import CalculationParts from './CalculationParts';
+import { partCorrect, type Part, type Responses } from '../lib/grading';
 
 // ── 題庫自動載入 ──────────────────────────────────────────────
 // src/data/subjects/ 底下每一個 .json 是一份「科目分類 → 考試/題庫」資料檔。
@@ -10,7 +12,7 @@ import { cn } from '@/lib/utils';
 type Explanation = { concept: string; steps: string[]; note: string | null };
 type Question = {
   id: string; setId: string; number: number; question: string;
-  type?: 'calculation';
+  type?: 'calculation'; stem?: string; parts?: Part[];
   options: string[]; correctIndex: number; explanation: Explanation;
 };
 type QuizSet = { id: string; group: string; title: string; shortTitle: string; source?: string };
@@ -33,7 +35,7 @@ const totalQuestions = allQuestions.length;
 const storageKey = 'quiz-hub-v1';
 const legacyStorageKey = 'finance-practice-v1'; // 舊版財管網站的進度，自動沿用
 type Answers = Record<string, number>;
-type SavedState = { answers: Answers; examId?: string; setId?: string; position?: number };
+type SavedState = { partDrafts?: Responses; partAnswers?: Responses; answers: Answers; examId?: string; setId?: string; position?: number };
 
 function examIdFromHash(): string | null {
   const match = window.location.hash.match(/^#exam=(.+)$/);
@@ -45,6 +47,8 @@ export default function Practice() {
   const [setId, setSetId] = useState<string | null>(null);
   const [position, setPosition] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
+  const [partDrafts, setPartDrafts] = useState<Responses>({});
+  const [partAnswers, setPartAnswers] = useState<Responses>({});
   const [loaded, setLoaded] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [revealedId, setRevealedId] = useState<string | null>(null);
@@ -61,6 +65,16 @@ export default function Practice() {
       if (Number.isInteger(value) && value >= 0 && value < q.options.length) clean[q.id] = value;
     }
     setAnswers(clean);
+    const restore = (raw: unknown): Responses => {
+      const result: Responses = {};
+      if (!raw || typeof raw !== 'object') return result;
+      for (const q of allQuestions) for (const p of q.parts || []) {
+        const key = `${q.id}:${p.id}`, values = (raw as Responses)[key];
+        if (values && typeof values === 'object' && !Array.isArray(values)) result[key] = Object.fromEntries(p.fields.filter(f => typeof values[f.id] === 'string').map(f => [f.id, values[f.id]]));
+      }
+      return result;
+    };
+    setPartDrafts(restore(saved.partDrafts)); setPartAnswers(restore(saved.partAnswers));
     const fromHash = examIdFromHash();
     const initialExam = exams.find(e => e.exam.id === fromHash) || null;
     if (initialExam) {
@@ -89,9 +103,9 @@ export default function Practice() {
 
   useEffect(() => {
     if (loaded) try {
-      localStorage.setItem(storageKey, JSON.stringify({ answers, examId, setId, position }));
+      localStorage.setItem(storageKey, JSON.stringify({ answers, partDrafts, partAnswers, examId, setId, position }));
     } catch { setSaveError(true); }
-  }, [answers, examId, setId, position, loaded]);
+  }, [answers, partDrafts, partAnswers, examId, setId, position, loaded]);
 
   const subjects = useMemo(() => {
     const map = new Map<string, { id: string; name: string; exams: ExamData[] }>();
@@ -121,12 +135,22 @@ export default function Practice() {
     </header>
   );
 
+  const status = (q: Question) => {
+    if (q.parts) {
+      const done = q.parts.filter(p => partAnswers[`${q.id}:${p.id}`]);
+      if (!done.length) return 'todo';
+      if (done.length !== q.parts.length) return 'partial';
+      return q.parts.every(p => partCorrect(p, partAnswers[`${q.id}:${p.id}`])) ? 'right' : 'wrong';
+    }
+    return answers[q.id] === undefined ? 'todo' : answers[q.id] === q.correctIndex ? 'right' : 'wrong';
+  };
+  const isDone = (q: Question) => ['right', 'wrong'].includes(status(q));
   const exam = exams.find(e => e.exam.id === examId) || null;
 
   // ── 首頁：科目分類總覽 ──────────────────────────────────────
   if (!exam) {
-    const totalDone = allQuestions.filter(q => answers[q.id] !== undefined).length;
-    const totalRight = allQuestions.filter(q => answers[q.id] === q.correctIndex).length;
+    const totalDone = allQuestions.filter(q => isDone(q)).length;
+    const totalRight = allQuestions.filter(q => status(q) === 'right').length;
     const accuracy = totalDone ? Math.round(totalRight / totalDone * 100) : null;
     const tickExam = new Map<string, ExamData>();
     for (const e of exams) for (const q of e.questions) tickExam.set(q.id, e);
@@ -141,9 +165,9 @@ export default function Practice() {
           </div>
           <div className="tick-strip" role="group" aria-label="每一格代表一題，點按進入該題庫">
             {allQuestions.map((q, i) => {
-              const state = answers[q.id] === undefined ? 'todo' : answers[q.id] === q.correctIndex ? 'right' : 'wrong';
+              const state = status(q);
               return <button type="button" key={q.id} className={`tick tick-${state}`} style={{ animationDelay: `${Math.min(i * 6, 600)}ms` }}
-                aria-label={`第 ${i + 1} 題，${state === 'todo' ? '未作答' : state === 'right' ? '答對' : '答錯'}，進入${tickExam.get(q.id)!.exam.title}`}
+                aria-label={`第 ${i + 1} 題，${state === 'todo' ? '未作答' : state === 'partial' ? '部分作答' : state === 'right' ? '答對' : '答錯'}，進入${tickExam.get(q.id)!.exam.title}`}
                 onClick={() => openExam(tickExam.get(q.id)!)} />;
             })}
           </div>
@@ -157,8 +181,8 @@ export default function Practice() {
             </div>
             <div className="exam-grid">
               {subject.exams.map((e, ei) => {
-                const done = e.questions.filter(q => answers[q.id] !== undefined).length;
-                const right = e.questions.filter(q => answers[q.id] === q.correctIndex).length;
+                const done = e.questions.filter(q => isDone(q)).length;
+                const right = e.questions.filter(q => status(q) === 'right').length;
                 const wrong = done - right;
                 return <button type="button" key={e.exam.id} className="exam-card glass" style={{ animationDelay: `${ei * 70}ms` }} onClick={() => openExam(e)}>
                   <span className="exam-card-top">
@@ -193,7 +217,7 @@ export default function Practice() {
   const calculation = q.type === 'calculation';
   const revealed = answered || (calculation && revealedId === q.id);
   const correct = selected === q.correctIndex;
-  const completed = list.filter(item => answers[item.id] !== undefined).length;
+  const completed = list.filter(item => isDone(item)).length;
   const groups: { name: string; sets: QuizSet[] }[] = [];
   for (const s of exam.sets) {
     const g = groups.find(x => x.name === s.group);
@@ -234,12 +258,15 @@ export default function Practice() {
           <div className="unit-progress"><span><b>{completed}</b> / {list.length}</span><span className="muted">已作答</span></div>
         </section>
         <div className="progress-track" role="progressbar" aria-label="本單元作答進度" aria-valuemin={0} aria-valuemax={list.length} aria-valuenow={completed}><div style={{ width: `${completed / list.length * 100}%` }} /></div>
-        <nav className="question-nav" aria-label="題號切換">{list.map((item, i) => <button key={item.id} onClick={() => moveTo(i)} className={cn('question-number', i === position && 'current', answers[item.id] !== undefined && (answers[item.id] === item.correctIndex ? 'is-correct' : 'is-wrong'))} aria-label={`第 ${i + 1} 題${answers[item.id] === undefined ? '，未作答' : answers[item.id] === item.correctIndex ? '，答對' : '，答錯'}`} aria-current={i === position ? 'step' : undefined}>{i + 1}</button>)}</nav>
-        <div className="practice-grid">
+        <nav className="question-nav" aria-label="題號切換">{list.map((item, i) => <button key={item.id} onClick={() => moveTo(i)} className={cn('question-number', i === position && 'current', status(item) === 'partial' && 'is-partial', isDone(item) && (status(item) === 'right' ? 'is-correct' : 'is-wrong'))} aria-label={`第 ${i + 1} 題${status(item) === 'partial' ? '，部分作答' : !isDone(item) ? '，未作答' : status(item) === 'right' ? '，答對' : '，答錯'}`} aria-current={i === position ? 'step' : undefined}>{i + 1}</button>)}</nav>
+        <div className={cn("practice-grid", q.parts && "structured-grid")}>
           <section id="question" className="question-card glass" aria-labelledby="question-title" tabIndex={-1}>
-            <div className="card-heading"><span>{calculation ? `課本第 ${q.number} 題` : `第 ${String(position + 1).padStart(2, '0')} 題`}</span><span className="muted">{calculation ? '計算題・自行核對' : '單選'}</span></div>
-            <h3 id="question-title">{q.question}</h3>
-            {calculation ? <div className="calculation-actions" key={q.id}>
+            <div className="card-heading"><span>{calculation ? `課本第 ${q.number} 題` : `第 ${String(position + 1).padStart(2, '0')} 題`}</span><span className="muted">{calculation ? '逐小題作答' : '單選'}</span></div>
+            <h3 id="question-title">{q.stem || q.question}</h3>
+            {q.parts ? <CalculationParts key={q.id} questionId={q.id} parts={q.parts} drafts={partDrafts} submitted={partAnswers}
+              onDraft={(key, values) => setPartDrafts(old => ({...old, [key]:values}))}
+              onSubmit={(key, values) => setPartAnswers(old => ({...old, [key]:values}))}
+              onRetry={key => { setPartAnswers(old => {const next={...old}; delete next[key]; return next;}); setPartDrafts(old => {const next={...old}; delete next[key]; return next;}); }} /> : calculation ? <div className="calculation-actions" key={q.id}>
               {!revealed ? <Button onClick={() => setRevealedId(q.id)}>查看答案與詳解</Button> : !answered ? <>
                 <p className="muted">核對後，記錄這題的練習結果。</p>
                 <div className="self-review" role="group" aria-label="自行核對結果">
@@ -257,17 +284,17 @@ export default function Practice() {
                 </button>;
               })}
             </div>}
-            <div className="question-footer"><div className={cn('result', answered && (correct ? 'text-correct' : 'text-wrong'))} role="status" aria-live="polite">{answered ? (correct ? <><Check size={16} />{calculation ? '自行核對：答對' : '答對'}</> : <><X size={16} />{calculation ? '自行核對：需複習' : `答錯，正確答案為 ${String.fromCharCode(65 + q.correctIndex)}`}</>) : ''}</div>{answered && <Button variant="ghost" size="sm" onClick={retry} className="retry"><RotateCcw size={14} />重做此題</Button>}</div>
+            {!q.parts && <div className="question-footer"><div className={cn('result', answered && (correct ? 'text-correct' : 'text-wrong'))} role="status" aria-live="polite">{answered ? (correct ? <><Check size={16} />{calculation ? '自行核對：答對' : '答對'}</> : <><X size={16} />{calculation ? '自行核對：需複習' : `答錯，正確答案為 ${String.fromCharCode(65 + q.correctIndex)}`}</>) : ''}</div>{answered && <Button variant="ghost" size="sm" onClick={retry} className="retry"><RotateCcw size={14} />重做此題</Button>}</div>}
             <div className="pagination"><Button variant="outline" disabled={position === 0} onClick={() => moveTo(position - 1)}><ChevronLeft size={16} />上一題</Button><span>{position + 1} / {list.length}</span><Button disabled={position === list.length - 1} onClick={() => moveTo(position + 1)}>下一題<ChevronRight size={16} /></Button></div>
           </section>
-          <section className={cn('explanation-card glass', !revealed && 'explanation-empty')} aria-labelledby="explanation-title" aria-live="polite">
+          {!q.parts && <section className={cn('explanation-card glass', !revealed && 'explanation-empty')} aria-labelledby="explanation-title" aria-live="polite">
             <div className="card-heading"><h3 id="explanation-title">詳解</h3>{revealed && <span className="explanation-answer">{calculation ? '計算過程與答案' : `答案 ${String.fromCharCode(65 + q.correctIndex)}`}</span>}</div>
             {!revealed ? <div className="empty-explanation"><BookOpen size={28} strokeWidth={1.2} /><p>{calculation ? '完成計算後，點選查看答案與詳解' : '作答後顯示詳解'}</p></div> : <div className="explanation-body" key={q.id}>
               <p className="concept">{q.explanation.concept}</p>
               <ol className="steps">{q.explanation.steps.map((step, i) => <li key={i}><span className="step-index">{i + 1}</span><p>{step}</p></li>)}</ol>
               {q.explanation.note && <div className="question-note"><span>題目補充</span><p>{q.explanation.note}</p>{q.question.includes('營業租賃') && <a href="https://www.ifrs.org/issued-standards/list-of-standards/ifrs-16-leases/" target="_blank" rel="noreferrer">IFRS 16 原文<ArrowUpRight size={12} /></a>}</div>}
             </div>}
-          </section>
+          </section>}
         </div>
       </main>
     </div>
