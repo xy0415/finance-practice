@@ -35,9 +35,10 @@ try{
   await page.getByRole('button',{name:'送出答案'}).click();
   await page.getByRole('button',{name:'重做此題'}).click();
   const selectSet=async id=>{
-   if(viewport.width<=900)await page.locator('#unit-select').selectOption(id);
-   else{const idx=sets.findIndex(s=>s.id===id);await page.locator('.set-button').nth(idx).click();}
+   const idx=sets.findIndex(s=>s.id===id);await page.locator('.unit-tab').nth(idx).click();
   };
+  assert.equal(await page.locator('input[type=search],.home-search,.weakness').count(),0); // 搜尋與單元正確率已刪除
+  assert.equal(await page.getByRole('button',{name:'全部重刷'}).count(),1);
   let count=0;
   for(const s of sets){
    console.log('Testing set',s.id);await selectSet(s.id);await page.locator('#explanation-title').waitFor({state:'attached'});

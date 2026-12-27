@@ -446,3 +446,30 @@ html[data-theme="dark"] .exam-type-tag{border-color:#4a5738;background:#2a3023}
 
 .submit-answer{min-height:48px;padding:0 28px;font-size:14px;flex:none}
 @media(max-width:480px){.submit-answer{min-height:52px;padding:0 32px}}
+
+/* ── 2026-12-27：單元標籤列 / 全部重刷 / 整題送出 ── */
+.workspace{display:block;max-width:1180px;margin:0 auto}
+.main-content{padding-top:28px}
+.unit-tabs-wrap{position:sticky;top:72px;z-index:9;background:color-mix(in srgb,var(--color-paper) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin-bottom:22px}
+.unit-tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--color-rule);-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.unit-tabs::-webkit-scrollbar{display:none}
+.unit-tab{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 16px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--color-muted);font-size:13px;letter-spacing:.04em;white-space:nowrap;transition:color var(--dur-short) var(--ease-out),border-color var(--dur-short) var(--ease-out)}
+.unit-tab:hover{color:var(--color-ink)}
+.unit-tab.active{color:var(--color-ink);font-weight:600;border-bottom-color:var(--color-accent)}
+.unit-tab-count{font-size:11px;color:var(--color-muted);font-variant-numeric:tabular-nums}
+.unit-tab.active .unit-tab-count{color:var(--green)}
+.unit-tabs-progress{height:2px;background:var(--color-paper-3)}
+.unit-tabs-progress>div{height:100%;background:var(--color-accent);transition:width .4s var(--ease-out)}
+.toolbar .reset-all{margin-left:auto;color:var(--red)}
+.confirm-panel{width:min(440px,100%)}
+.confirm-text{font-size:14px;line-height:1.9;color:var(--color-ink-2);margin:0 0 22px}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.confirm-actions button{min-height:46px;padding:0 20px}
+.calc-submit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--color-rule);padding:20px 0 4px}
+.calc-submit-row p{margin:0;font-size:13px}
+.calc-submit-row .submit-answer{margin-left:auto}
+.calc-error{font-size:13px;margin:14px 0 0}
+.exam-footer{max-width:1180px;margin:0 auto;padding:0 clamp(24px,3.2vw,64px) 34px;color:var(--color-muted);font-size:11px}
+@media(max-width:900px){.unit-tabs-wrap{top:68px}.main-content{padding-top:20px}}
+@media(max-width:480px){.unit-tabs-wrap{top:64px}.unit-tab{min-height:48px;padding:10px 13px;font-size:13px}.exam-footer{padding:0 16px 30px}}
+.toolbar .tool-button span{display:inline}
