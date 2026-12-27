@@ -458,7 +458,7 @@ export default function Practice() {
             ))}
           </section>;
         })}
-        <footer className="home-footer">v20261227-1847　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
+        <footer className="home-footer">v20261227-1928　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
       </main>
       {panels}
     </div>;
@@ -537,9 +537,9 @@ export default function Practice() {
     return { total: qs.length, done: qs.filter(x => qDone(x)).length };
   };
 
-  // 全部重刷：清除本題庫作答與錯題紀錄，收藏與筆記保留
+  // 全部重刷：只清除目前單元（小分類）作答與錯題紀錄，收藏與筆記保留，其他單元不受影響
   const resetAll = () => {
-    const ids = new Set(exam.questions.map(x => x.id));
+    const ids = new Set(setQuestions.map(x => x.id));
     setAnswers(old => Object.fromEntries(Object.entries(old).filter(([id]) => !ids.has(id))));
     const stripParts = (old: Responses) => Object.fromEntries(
       Object.entries(old).filter(([key]) => !ids.has(key.split(':')[0])));
@@ -648,7 +648,7 @@ export default function Practice() {
         </>}
       </main>
     </div>
-    <footer className="exam-footer">v20261227-1847</footer>
+    <footer className="exam-footer">v20261227-1928</footer>
     {confirmReset && (
       <div className="panel-overlay" role="dialog" aria-modal="true" aria-label="確認全部重刷"
         onClick={() => setConfirmReset(false)}>
@@ -656,7 +656,7 @@ export default function Practice() {
           <div className="panel-heading"><h2>全部重刷</h2>
             <button type="button" className="tool-button" onClick={() => setConfirmReset(false)} aria-label="關閉"><X size={16} /></button>
           </div>
-          <p className="confirm-text">清除「{exam.exam.title}」全部 {exam.questions.length} 題的作答進度與錯題紀錄，從第一題重新開始？收藏與筆記會保留。</p>
+          <p className="confirm-text">清除「{currentSet.shortTitle}」共 {setQuestions.length} 題的作答進度與錯題紀錄，從第一題重新開始？只清這個單元，其他單元進度不受影響，收藏與筆記會保留。</p>
           <div className="confirm-actions">
             <Button variant="outline" onClick={() => setConfirmReset(false)}>取消</Button>
             <Button onClick={resetAll}>確認全部重刷</Button>
