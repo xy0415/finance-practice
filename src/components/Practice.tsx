@@ -60,16 +60,24 @@ type QMeta = {
   wrong: number; attempts: number; streak: number; inReview: boolean;
   favorite?: boolean; note?: string; lastWrong?: number;
 };
+// 各模式作答紀錄分開：練習沿用 answers/meta/partDrafts/partAnswers（舊進度相容），
+// 錯題複習與星號題目各有獨立紀錄；星號與筆記是題目屬性，跨模式共用（存在 meta）。
+type ModeRecord = {
+  answers: Answers; partDrafts: Responses; partAnswers: Responses;
+  streaks: Record<string, number>; // 錯題複習連續答對次數
+};
+const emptyRecord = (): ModeRecord => ({ answers: {}, partDrafts: {}, partAnswers: {}, streaks: {} });
 type SavedState = {
   answers: Answers; meta?: Record<string, QMeta>;
   partDrafts?: Responses; partAnswers?: Responses;
+  modeRecords?: Partial<Record<'review' | 'starred', ModeRecord>>;
   examId?: string; setId?: string; position?: number;
 };
 type Settings = {
   dark: boolean; fontScale: number; shuffleQ: boolean; shuffleOpt: boolean; autoNext: boolean;
 };
 const defaultSettings: Settings = { dark: false, fontScale: 1, shuffleQ: false, shuffleOpt: false, autoNext: false };
-type Mode = 'practice' | 'review' | 'mock';
+type Mode = 'practice' | 'review' | 'starred' | 'mock';
 type Filter = 'all' | 'todo' | 'wrong' | 'favorite';
 
 const isNumeric = (q: Question) => q.type === 'numeric';
@@ -138,6 +146,11 @@ export default function Practice() {
   const [partDrafts, setPartDrafts] = useState<Responses>({});
   const [partAnswers, setPartAnswers] = useState<Responses>({});
   const [meta, setMeta] = useState<Record<string, QMeta>>({});
+  const [modeRecords, setModeRecords] = useState<Record<'review' | 'starred', ModeRecord>>(
+    { review: emptyRecord(), starred: emptyRecord() });
+  // 進入錯題/星號模式時固定題目清單，作答中移出錯題或取消星號不會讓畫面跳題
+  const [reviewIds, setReviewIds] = useState<string[]>([]);
+  const [starredIds, setStarredIds] = useState<string[]>([]);
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [loaded, setLoaded] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -191,6 +204,26 @@ export default function Practice() {
     };
     setPartDrafts(restoreParts(saved.partDrafts));
     setPartAnswers(restoreParts(saved.partAnswers));
+    const restoreRecord = (raw?: ModeRecord): ModeRecord => {
+      const rec = emptyRecord();
+      if (!raw || typeof raw !== 'object') return rec;
+      for (const q of allQuestions) {
+        const value = raw.answers?.[q.id];
+        if (!q.parts && typeof value === 'number' && Number.isFinite(value)
+          && (isNumeric(q) || (Number.isInteger(value) && value >= 0 && value < q.options.length))) {
+          rec.answers[q.id] = value;
+        }
+        const streak = raw.streaks?.[q.id];
+        if (typeof streak === 'number' && streak > 0) rec.streaks[q.id] = streak;
+      }
+      rec.partDrafts = restoreParts(raw.partDrafts);
+      rec.partAnswers = restoreParts(raw.partAnswers);
+      return rec;
+    };
+    setModeRecords({
+      review: restoreRecord(saved.modeRecords?.review),
+      starred: restoreRecord(saved.modeRecords?.starred),
+    });
     if (saved.meta && typeof saved.meta === 'object') setMeta(saved.meta);
     try {
       const s = JSON.parse(localStorage.getItem(settingsKey) || 'null');
@@ -230,9 +263,9 @@ export default function Practice() {
 
   useEffect(() => {
     if (loaded) try {
-      localStorage.setItem(storageKey, JSON.stringify({ answers, meta, partDrafts, partAnswers, examId, setId, position }));
+      localStorage.setItem(storageKey, JSON.stringify({ answers, meta, partDrafts, partAnswers, modeRecords, examId, setId, position }));
     } catch { setSaveError(true); }
-  }, [answers, meta, partDrafts, partAnswers, examId, setId, position, loaded]);
+  }, [answers, meta, partDrafts, partAnswers, modeRecords, examId, setId, position, loaded]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -251,6 +284,24 @@ export default function Practice() {
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, mockIds, mockDone, mockEnd]);
+
+  // 進入錯題複習/星號題目時固定當下清單（來源：練習錯題紀錄/星號收藏）
+  useEffect(() => {
+    if (!loaded || !examId) return;
+    const current = exams.find(e => e.exam.id === examId);
+    if (!current) return;
+    if (mode === 'review') {
+      setReviewIds(current.questions.filter(q => meta[q.id]?.inReview)
+        .sort((a, b) => (meta[b.id]?.wrong ?? 0) - (meta[a.id]?.wrong ?? 0)
+          || (meta[a.id]?.lastWrong ?? 0) - (meta[b.id]?.lastWrong ?? 0))
+        .map(q => q.id));
+    }
+    if (mode === 'starred') {
+      setStarredIds(current.questions.filter(q => meta[q.id]?.favorite).map(q => q.id));
+    }
+    // 只在切換模式/題庫時固定清單，作答造成的 meta 變化不重排
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, examId, loaded]);
 
   const subjects = useMemo(() => {
     const map = new Map<string, { id: string; name: string; exams: ExamData[] }>();
@@ -291,16 +342,17 @@ export default function Practice() {
     return correct;
   }
 
-  // 統一作答狀態：calculation 以子題完成度判定，其餘以 answers 判定
-  const qStatus = (q: Question): 'todo' | 'partial' | 'right' | 'wrong' => {
+  // 統一作答狀態：依指定模式紀錄判定（calculation 以子題完成度，其餘以 answers）
+  const statusOf = (q: Question, ans: Answers, parts: Responses): 'todo' | 'partial' | 'right' | 'wrong' => {
     if (q.parts) {
-      const done = q.parts.filter(part => partAnswers[`${q.id}:${part.id}`]);
+      const done = q.parts.filter(part => parts[`${q.id}:${part.id}`]);
       if (!done.length) return 'todo';
       if (done.length !== q.parts.length) return 'partial';
-      return q.parts.every(part => partCorrect(part, partAnswers[`${q.id}:${part.id}`])) ? 'right' : 'wrong';
+      return q.parts.every(part => partCorrect(part, parts[`${q.id}:${part.id}`])) ? 'right' : 'wrong';
     }
-    return answers[q.id] === undefined ? 'todo' : isCorrect(q, answers[q.id]) ? 'right' : 'wrong';
+    return ans[q.id] === undefined ? 'todo' : isCorrect(q, ans[q.id]) ? 'right' : 'wrong';
   };
+  const qStatus = (q: Question) => statusOf(q, answers, partAnswers); // 練習紀錄（首頁/單元進度）
   const qDone = (q: Question) => qStatus(q) === 'right' || qStatus(q) === 'wrong';
   const qRight = (q: Question) => qStatus(q) === 'right';
 
@@ -458,7 +510,7 @@ export default function Practice() {
             ))}
           </section>;
         })}
-        <footer className="home-footer">v20261227-2125　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
+        <footer className="home-footer">v20261227-2148　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
       </main>
       {panels}
     </div>;
@@ -467,17 +519,15 @@ export default function Practice() {
   // ── 刷題頁 ──────────────────────────────────────────────────
   const currentSet = exam.sets.find(s => s.id === setId) || exam.sets[0];
   const setQuestions = exam.questions.filter(q => q.setId === currentSet.id);
-  const reviewQueue = exam.questions
-    .filter(q => meta[q.id]?.inReview)
-    .sort((a, b) => {
-      const ma = meta[a.id], mb = meta[b.id];
-      const score = (m?: QMeta) => (m ? m.wrong * 2 : 0);
-      return score(mb) - score(ma) || (ma?.lastWrong ?? 0) - (mb?.lastWrong ?? 0);
-    });
+  const reviewCount = exam.questions.filter(q => meta[q.id]?.inReview).length;
+  const starredCount = exam.questions.filter(q => meta[q.id]?.favorite).length;
+  const byIds = (ids: string[]) => ids.map(id => questionById.get(id))
+    .filter((q): q is Question => !!q && exam.questions.includes(q));
 
   const filtering = filter !== 'all';
   let list: Question[];
-  if (mode === 'review') list = reviewQueue;
+  if (mode === 'review') list = byIds(reviewIds);
+  else if (mode === 'starred') list = byIds(starredIds);
   else if (filtering) {
     list = exam.questions.filter(q => {
       if (filter === 'todo') return !qDone(q);
@@ -488,9 +538,19 @@ export default function Practice() {
   } else list = setQuestions;
   if (mode === 'practice' && settings.shuffleQ && !filtering) list = shuffled(list, seed);
 
+  // 目前模式的作答紀錄（練習用既有 state，錯題/星號用各自紀錄）
+  const activeRecord: ModeRecord = mode === 'review' || mode === 'starred'
+    ? modeRecords[mode]
+    : { answers, partDrafts, partAnswers, streaks: {} };
+  const patchRecord = (patch: Partial<ModeRecord>) => {
+    if (mode !== 'review' && mode !== 'starred') return;
+    setModeRecords(old => ({ ...old, [mode]: { ...old[mode], ...patch } }));
+  };
+  const activeStatus = (item: Question) => statusOf(item, activeRecord.answers, activeRecord.partAnswers);
+
   const pos = Math.min(position, Math.max(list.length - 1, 0));
   const q = list[pos];
-  const selected = q ? answers[q.id] : undefined;
+  const selected = q ? activeRecord.answers[q.id] : undefined;
   const answered = selected !== undefined;
   const correct = q ? isCorrect(q, selected) : false;
   const completed = setQuestions.filter(item => qDone(item)).length;
@@ -500,13 +560,31 @@ export default function Practice() {
     setNumericInput(''); setPending(undefined);
     if (window.matchMedia('(max-width: 900px)').matches) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
-  const retry = () => { setPending(undefined); q && setAnswers(old => { const copy = { ...old }; delete copy[q.id]; return copy; }); };
+  const retry = () => {
+    setPending(undefined);
+    if (!q) return;
+    const copy = { ...activeRecord.answers }; delete copy[q.id];
+    if (mode === 'practice') setAnswers(copy); else patchRecord({ answers: copy });
+  };
+
+  // 錯題複習判分：連續答對 2 次移出錯題清單（只動 inReview 旗標，不動練習紀錄）
+  const recordReviewOutcome = (question: Question, correct: boolean) => {
+    const streak = correct ? (modeRecords.review.streaks[question.id] ?? 0) + 1 : 0;
+    patchRecord({ streaks: { ...modeRecords.review.streaks, [question.id]: streak } });
+    if (correct && streak >= 2) patchMeta(question.id, { inReview: false });
+  };
 
   const answerQuestion = (value?: number) => {
     const v = value ?? pending;
     if (!q || answered || v === undefined) return;
-    const ok = recordResult(q, v);
-    setAnswers(old => ({ ...old, [q.id]: v }));
+    const ok = isCorrect(q, v);
+    if (mode === 'practice') {
+      recordResult(q, v);
+      setAnswers(old => ({ ...old, [q.id]: v }));
+    } else {
+      patchRecord({ answers: { ...activeRecord.answers, [q.id]: v } });
+      if (mode === 'review') recordReviewOutcome(q, ok);
+    }
     setPending(undefined);
     if (ok && settings.autoNext && mode === 'practice' && pos < list.length - 1) {
       setTimeout(() => moveTo(pos + 1), 900);
@@ -514,14 +592,9 @@ export default function Practice() {
   };
 
   function submitMock() {
+    // 模擬考紀錄獨立：不寫入練習紀錄，也不自動加入錯題複習
     if (!mockIds || mockDone) return;
     setMockDone(true);
-    for (const id of mockIds) {
-      const mq = questionById.get(id);
-      const v = mockAnswers[id];
-      if (mq && v !== undefined) recordResult(mq, v);
-      else if (mq) patchMeta(id, { inReview: true });
-    }
   }
   const startMock = (count: number, minutes: number) => {
     const pool = exam.questions.filter(x => !x.parts);
@@ -537,8 +610,27 @@ export default function Practice() {
     return { total: qs.length, done: qs.filter(x => qDone(x)).length };
   };
 
-  // 全部重刷：只清除目前單元（小分類）作答與錯題紀錄，收藏與筆記保留，其他單元不受影響
+  // 全部重刷：練習清目前單元、錯題/星號清該模式目前清單的作答紀錄，
+  // 其他模式與其他單元不受影響，收藏與筆記保留
+  const resetScope = mode === 'review'
+    ? { label: '錯題複習', ids: new Set(list.map(x => x.id)) }
+    : mode === 'starred'
+      ? { label: '星號題目', ids: new Set(list.map(x => x.id)) }
+      : { label: currentSet.shortTitle, ids: new Set(setQuestions.map(x => x.id)) };
   const resetAll = () => {
+    if (mode === 'review' || mode === 'starred') {
+      const ids = resetScope.ids;
+      const strip = <T,>(obj: Record<string, T>) => Object.fromEntries(
+        Object.entries(obj).filter(([key]) => !ids.has(key.split(':')[0])));
+      patchRecord({
+        answers: strip(activeRecord.answers),
+        partDrafts: strip(activeRecord.partDrafts),
+        partAnswers: strip(activeRecord.partAnswers),
+        streaks: strip(activeRecord.streaks),
+      });
+      setPending(undefined); setNumericInput(''); setPosition(0); setConfirmReset(false);
+      return;
+    }
     const ids = new Set(setQuestions.map(x => x.id));
     setAnswers(old => Object.fromEntries(Object.entries(old).filter(([id]) => !ids.has(id))));
     const stripParts = (old: Responses) => Object.fromEntries(
@@ -560,7 +652,7 @@ export default function Practice() {
         <button type="button" className="back-button" onClick={goHome}><ArrowLeft size={14} />{exam.subject.name}／{exam.exam.title}</button>
 
         <div className="mode-tabs" role="tablist" aria-label="作答模式">
-          {([['practice', '練習'], ['review', `錯題複習${reviewQueue.length ? `（${reviewQueue.length}）` : ''}`], ['mock', '模擬考']] as [Mode, string][])
+          {([['practice', '練習'], ['review', `錯題複習${reviewCount ? `（${reviewCount}）` : ''}`], ['starred', `星號題目${starredCount ? `（${starredCount}）` : ''}`], ['mock', '模擬考']] as [Mode, string][])
             .map(([m, label]) => <button key={m} type="button" role="tab" aria-selected={mode === m}
               className={cn('mode-tab', mode === m && 'active')}
               onClick={() => { setMode(m); setPosition(0); setNumericInput(''); }}>{label}</button>)}
@@ -604,21 +696,34 @@ export default function Practice() {
               </button>
             </div>
           </>}
-          {mode === 'review' && <section className="unit-header">
-            <div><div className="unit-label">{exam.subject.name} / {exam.exam.title}</div>
-              <h2>錯題複習</h2></div>
-            <div className="unit-progress"><span><b>{reviewQueue.length}</b></span><span className="muted">待複習</span></div>
-          </section>}
-          {mode === 'review' && <p className="mode-note">依答錯次數排序，錯越多次越前面。連續答對 2 次自動移出。</p>}
+          {(mode === 'review' || mode === 'starred') && <>
+            <section className="unit-header">
+              <div><div className="unit-label">{exam.subject.name} / {exam.exam.title}</div>
+                <h2>{mode === 'review' ? '錯題複習' : '星號題目'}</h2></div>
+              <div className="unit-progress"><span><b>{list.filter(item => activeStatus(item) === 'right' || activeStatus(item) === 'wrong').length}</b> / {list.length}</span><span className="muted">本模式已作答</span></div>
+            </section>
+            <div className="toolbar">
+              <span className="mode-note-inline">{mode === 'review'
+                ? '依答錯次數排序，連續答對 2 次自動移出。紀錄與練習分開。'
+                : '只刷勾選星號的題目。紀錄與練習分開。'}</span>
+              <button type="button" className="tool-button bordered reset-all" aria-label="全部重刷"
+                disabled={list.length === 0}
+                onClick={() => setConfirmReset(true)}>
+                <RotateCcw size={14} /><span>全部重刷</span>
+              </button>
+            </div>
+          </>}
 
           {!q ? (
             <div className="empty-state">
               {mode === 'review'
                 ? '目前沒有待複習的錯題。練習模式答錯的題目會自動收集到這裡。'
-                : '沒有符合篩選條件的題目，換個篩選試試。'}
+                : mode === 'starred'
+                  ? '目前沒有星號題目。在題目右上角點星號勾選後，會收集到這裡。'
+                  : '沒有符合篩選條件的題目，換個篩選試試。'}
             </div>
           ) : <>
-            <nav className="question-nav" aria-label="題號切換">{list.map((item, i) => { const st = qStatus(item); return <button key={item.id} onClick={() => moveTo(i)} className={cn('question-number', i === pos && 'current', st === 'partial' && 'is-partial', (st === 'right' || st === 'wrong') && (st === 'right' ? 'is-correct' : 'is-wrong'))} aria-label={`第 ${i + 1} 題${st === 'todo' ? '，未作答' : st === 'partial' ? '，部分作答' : st === 'right' ? '，答對' : '，答錯'}`} aria-current={i === pos ? 'step' : undefined}>{i + 1}</button>; })}</nav>
+            <nav className="question-nav" aria-label="題號切換">{list.map((item, i) => { const st = activeStatus(item); return <button key={item.id} onClick={() => moveTo(i)} className={cn('question-number', i === pos && 'current', st === 'partial' && 'is-partial', (st === 'right' || st === 'wrong') && (st === 'right' ? 'is-correct' : 'is-wrong'))} aria-label={`第 ${i + 1} 題${st === 'todo' ? '，未作答' : st === 'partial' ? '，部分作答' : st === 'right' ? '，答對' : '，答錯'}`} aria-current={i === pos ? 'step' : undefined}>{i + 1}</button>; })}</nav>
             <QuestionView
               q={q} pos={pos} total={list.length} selected={selected} pending={pending} answered={answered} correct={correct}
               meta={meta[q.id]} settings={settings} seed={seed}
@@ -627,20 +732,34 @@ export default function Practice() {
               onAnswer={answerQuestion} onSelect={setPending} onRetry={retry}
               onPrev={() => moveTo(pos - 1)} onNext={() => moveTo(pos + 1)}
               onPatchMeta={patch => patchMeta(q.id, patch)}
-              partDrafts={partDrafts} partAnswers={partAnswers}
-              onPartDraft={(key, values) => setPartDrafts(old => ({ ...old, [key]: values }))}
+              partDrafts={activeRecord.partDrafts} partAnswers={activeRecord.partAnswers}
+              onPartDraft={(key, values) => {
+                if (mode === 'practice') setPartDrafts(old => ({ ...old, [key]: values }));
+                else patchRecord({ partDrafts: { ...activeRecord.partDrafts, [key]: values } });
+              }}
               onPartSubmitAll={valuesByKey => {
-                const next = { ...partAnswers, ...valuesByKey };
-                setPartAnswers(next);
-                if (q.parts) {
-                  recordOutcome(q, q.parts.every(part => partCorrect(part, next[`${q.id}:${part.id}`])));
+                const next = { ...activeRecord.partAnswers, ...valuesByKey };
+                const allRight = !!q.parts && q.parts.every(part => partCorrect(part, next[`${q.id}:${part.id}`]));
+                if (mode === 'practice') {
+                  setPartAnswers(next);
+                  if (q.parts) recordOutcome(q, allRight);
+                } else {
+                  patchRecord({ partAnswers: next });
+                  if (mode === 'review' && q.parts) recordReviewOutcome(q, allRight);
                 }
               }}
               onPartRetryAll={() => {
                 const strip = (old: Responses) => Object.fromEntries(
                   Object.entries(old).filter(([key]) => !key.startsWith(`${q.id}:`)));
-                setPartAnswers(strip);
-                setPartDrafts(strip);
+                if (mode === 'practice') {
+                  setPartAnswers(strip);
+                  setPartDrafts(strip);
+                } else {
+                  patchRecord({
+                    partAnswers: strip(activeRecord.partAnswers),
+                    partDrafts: strip(activeRecord.partDrafts),
+                  });
+                }
               }}
               touchX={touchX}
             />
@@ -648,7 +767,7 @@ export default function Practice() {
         </>}
       </main>
     </div>
-    <footer className="exam-footer">v20261227-2125</footer>
+    <footer className="exam-footer">v20261227-2148</footer>
     {confirmReset && (
       <div className="panel-overlay" role="dialog" aria-modal="true" aria-label="確認全部重刷"
         onClick={() => setConfirmReset(false)}>
@@ -656,7 +775,9 @@ export default function Practice() {
           <div className="panel-heading"><h2>全部重刷</h2>
             <button type="button" className="tool-button" onClick={() => setConfirmReset(false)} aria-label="關閉"><X size={16} /></button>
           </div>
-          <p className="confirm-text">清除「{currentSet.shortTitle}」共 {setQuestions.length} 題的作答進度與錯題紀錄，從第一題重新開始？只清這個單元，其他單元進度不受影響，收藏與筆記會保留。</p>
+          <p className="confirm-text">{mode === 'practice'
+            ? `清除「${currentSet.shortTitle}」共 ${setQuestions.length} 題的作答進度與錯題紀錄，從第一題重新開始？只清這個單元，其他單元與其他模式紀錄不受影響，收藏與筆記會保留。`
+            : `清除「${resetScope.label}」共 ${resetScope.ids.size} 題在本模式的作答紀錄，從第一題重新開始？只清這個模式，練習紀錄與其他模式不受影響，收藏與筆記會保留。`}</p>
           <div className="confirm-actions">
             <Button variant="outline" onClick={() => setConfirmReset(false)}>取消</Button>
             <Button onClick={resetAll}>確認全部重刷</Button>
@@ -851,7 +972,7 @@ function MockView(props: {
     const calcCount = props.exam.questions.length - eligible;
     return <section className="mock-setup">
       <h2>模擬考</h2>
-      <p>從「{props.exam.exam.title}」{eligible} 題隨機抽題，作答中不顯示對錯，交卷後看成績與逐題詳解。答錯的題目會自動進錯題複習。{calcCount > 0 && `多小題計算題（${calcCount} 題）不列入模擬考，請在練習模式整題作答。`}</p>
+      <p>從「{props.exam.exam.title}」{eligible} 題隨機抽題，作答中不顯示對錯，交卷後看成績與逐題詳解。模擬考紀錄與練習、錯題複習分開，不互相影響。{calcCount > 0 && `多小題計算題（${calcCount} 題）不列入模擬考，請在練習模式整題作答。`}</p>
       {eligible === 0 ? <p className="mode-note">這份題庫全部是多小題計算題，請用練習模式作答。</p> : <>
       <div className="mock-options">
         <label>題數

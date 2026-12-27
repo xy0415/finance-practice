@@ -706,3 +706,7 @@ html[data-theme="dark"] .tick-right,html[data-theme="dark"] .legend-right{backgr
 html[data-theme="dark"] .brand h1{color:#f2f4ff}
 html[data-theme="dark"] .brand-quiz{color:#98e3ff}
 @media(max-width:480px){.brand-icon,.brand-icon svg{width:34px;height:34px}.brand h1{font-size:18px}}
+
+/* 星號題目模式與各模式紀錄分開（2026-12-27） */
+.mode-note-inline{color:var(--color-muted);font-size:12px;line-height:1.8;align-self:center}
+.toolbar .reset-all:disabled{opacity:.45;cursor:not-allowed}
