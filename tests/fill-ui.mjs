@@ -55,7 +55,7 @@ try {
  for(const input of await page.locator('.part-block input[type=text]').all()) await input.fill('0');
  for(const radio of await page.locator('.part-choices input[type=radio]').all()) { if(await radio.evaluate(el=>el.closest('label')===el.closest('.part-choices').querySelector('label'))) await radio.check(); }
  await page.getByRole('button',{name:'送出整題'}).click();assert.match(await page.locator('.calc-submit-row').innerText(),/需複習/);
- await page.getByRole('button',{name:'刷題網站首頁'}).click();assert.match(await page.locator('.exam-card').filter({hasText:'期末勾選'}).innerText(),/已作答 22 題/);
+ await page.getByRole('button',{name:'FinQuiz 首頁'}).click();assert.match(await page.locator('.exam-card').filter({hasText:'期末勾選'}).innerText(),/已作答 22 題/);
  await page.goto(target+'#exam=financial-management-final-selected');await page.locator('.part-form').first().waitFor();await page.locator('.main-content').evaluate(el => el.getAnimations({subtree:true}).forEach(a => a.finish()));await page.screenshot({path:`../tmp/fill-${width}.png`,fullPage:true});
  console.log(`PASS ${width}px: 58 parts, correct/wrong, validation, reload, no overflow`);
  await context.close();

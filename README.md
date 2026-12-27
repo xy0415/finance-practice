@@ -1,4 +1,4 @@
-# 刷題網站
+# FinQuiz（刷題網站）
 
 公開網站：**https://xy0415.github.io/finance-practice/**
 

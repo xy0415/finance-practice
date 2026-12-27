@@ -306,9 +306,9 @@ export default function Practice() {
 
   const header = (
     <header className="topbar glass">
-      <button type="button" onClick={goHome} className="brand" aria-label="刷題網站首頁">
-        <span className="brand-icon"><BookOpen size={20} strokeWidth={1.7} /></span>
-        <h1>刷題網站</h1>
+      <button type="button" onClick={goHome} className="brand" aria-label="FinQuiz 首頁">
+        <span className="brand-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><rect x="4" y="4" width="56" height="44" rx="16" fill="#4255ff" /><polygon points="16,46 16,61 34,48" fill="#4255ff" /><rect x="23" y="15" width="7.5" height="27" rx="2" fill="#fff" /><rect x="23" y="15" width="21" height="7.5" rx="2" fill="#fff" /><rect x="23" y="26.5" width="16" height="6.5" rx="2" fill="#ffcd1f" /><circle cx="49.5" cy="39.5" r="3.6" fill="#98e3ff" /></svg></span>
+        <h1>Fin<span className="brand-quiz">Quiz</span></h1>
       </button>
       <div className="topbar-actions">
         <span className="total">{subjects.length} 個科目　{exams.length} 份題庫　{totalQuestions} 題</span>
@@ -458,7 +458,7 @@ export default function Practice() {
             ))}
           </section>;
         })}
-        <footer className="home-footer">v20261227-1928　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
+        <footer className="home-footer">v20261227-2125　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
       </main>
       {panels}
     </div>;
@@ -648,7 +648,7 @@ export default function Practice() {
         </>}
       </main>
     </div>
-    <footer className="exam-footer">v20261227-1928</footer>
+    <footer className="exam-footer">v20261227-2125</footer>
     {confirmReset && (
       <div className="panel-overlay" role="dialog" aria-modal="true" aria-label="確認全部重刷"
         onClick={() => setConfirmReset(false)}>
