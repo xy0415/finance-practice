@@ -40,13 +40,24 @@ const exams: ExamData[] = Object.values(modules).sort((a, b) =>
   (a.exam.order ?? 99) - (b.exam.order ?? 99) ||
   a.exam.title.localeCompare(b.exam.title, 'zh-Hant'));
 // 學期排序：一上<一下<二上<…，未分類最後
-const termRank = (t: string) => {
-  const m = t.match(/^([一二三四五六])([上下])$/);
-  return m ? '一二三四五六'.indexOf(m[1]) * 2 + (m[2] === '下' ? 1 : 0) : 999;
+const examTerm = (e: ExamData) => {
+  const term = e.term || '未分類';
+  const match = term.match(/^([一二三四五六])([上下])$/);
+  if (!match) return term;
+  const semester = 'Y' + ('一二三四五六'.indexOf(match[1])+1) + 'S' + (match[2]==='上'?1:2);
+  if (e.exam.type==='期中') return semester+' MT';
+  if (e.exam.type==='期末') return semester+' Final';
+  return semester;
 };
-const examTerm = (e: ExamData) => e.term || '未分類';
-const allTerms = [...new Set(exams.map(examTerm))].sort((a, b) => termRank(a) - termRank(b) || a.localeCompare(b, 'zh-Hant'));
-const latestTerm = allTerms.filter(t => t !== '未分類').at(-1) || allTerms.at(-1) || '全部';
+const allTerms = [...new Set(['Y2S1 MT', ...exams.map(examTerm)])].sort((a,b) =>
+  a.replace(' MT',' 1').replace(' Final',' 2').localeCompare(b.replace(' MT',' 1').replace(' Final',' 2')));
+const latestTerm = allTerms.filter(t=>t!=='未分類' && exams.some(e=>examTerm(e)===t)).at(-1) || '全部';
+const homeTitle = (e:ExamData) => {
+  if(e.exam.id==='financial-management-sophomore-fall-final') return '選擇題庫';
+  if(e.exam.id==='financial-management-final-selected') return '計算題庫';
+  return e.exam.title;
+};
+
 
 const allQuestions = exams.flatMap(e => e.questions);
 const totalQuestions = allQuestions.length;
@@ -159,8 +170,14 @@ export default function Practice() {
   const [panel, setPanel] = useState<null | 'settings' | 'formulas' | 'import'>(null);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
   const [termFilter, setTermFilter] = useState<string>(() => {
-    try { return (typeof window !== 'undefined' && localStorage.getItem('quiz-hub-term')) || latestTerm; } catch { return latestTerm; }
+    return latestTerm;
   });
+  useEffect(()=>{
+    try {
+      const saved=localStorage.getItem('quiz-hub-term');
+      if(saved && (saved==='全部'||allTerms.includes(saved))) setTermFilter(saved);
+    } catch { /* keep latest */ }
+  },[]);
   const [expandedTerms, setExpandedTerms] = useState<Record<string, boolean>>({});
   const [confirmReset, setConfirmReset] = useState(false);
   const [resume, setResume] = useState<{ examId: string; setId: string; position: number } | null>(null);
@@ -431,7 +448,7 @@ export default function Practice() {
             {allQuestions.map((q, i) => {
               const state = qStatus(q);
               return <button type="button" key={q.id} className={`tick tick-${state}`} style={{ animationDelay: `${Math.min(i * 6, 600)}ms` }}
-                aria-label={`第 ${i + 1} 題，${state === 'todo' ? '未作答' : state === 'partial' ? '部分作答' : state === 'right' ? '答對' : '答錯'}，進入${tickExam.get(q.id)!.exam.title}`}
+                aria-label={`第 ${i + 1} 題，${state === 'todo' ? '未作答' : state === 'partial' ? '部分作答' : state === 'right' ? '答對' : '答錯'}，進入${homeTitle(tickExam.get(q.id)!)}`}
                 onClick={() => openExam(tickExam.get(q.id)!)} />;
             })}
           </div>
@@ -443,7 +460,7 @@ export default function Practice() {
               // hashchange 會重置位置，延後還原
               setTimeout(() => { setSetId(resume!.setId); setPosition(resume!.position); }, 50);
             }}>
-              繼續上次：{resumeExam.exam.title}／{resumeSet.shortTitle} 第 {resume!.position + 1} 題
+              繼續上次：{homeTitle(resumeExam)}／{resumeSet.shortTitle} 第 {resume!.position + 1} 題
               <ChevronRight size={15} />
             </button>
           )}
@@ -455,7 +472,7 @@ export default function Practice() {
             }}>錯題複習（{reviewCount} 題）<ChevronRight size={15} /></button> : null;
           })()}
         </section>
-        <div className="term-chips" role="group" aria-label="學期篩選">
+        <div className="term-chips" role="group" aria-label="考試分類">
           {['全部', ...allTerms].map(t => (
             <button type="button" key={t} className={`chip${termFilter === t ? ' on' : ''}`}
               aria-pressed={termFilter === t}
@@ -464,13 +481,13 @@ export default function Practice() {
             </button>
           ))}
         </div>
-        {(termFilter === '全部' ? allTerms : allTerms.filter(t => t === termFilter)).map(term => {
+        {(termFilter === '全部' ? allTerms.filter(t=>exams.some(e=>examTerm(e)===t)) : allTerms.filter(t => t === termFilter)).map(term => {
           const termExams = exams.filter(e => examTerm(e) === term);
           const collapsed = termFilter === '全部' && term !== latestTerm && !expandedTerms[term];
           const termSubjects = subjects
             .map(s => ({ ...s, exams: s.exams.filter(e => examTerm(e) === term) }))
             .filter(s => s.exams.length > 0);
-          return <section className="term-block" key={term} aria-label={`${term}學期`}>
+          return <section className="term-block" key={term} aria-label={`${term} 考試`}>
             <div className="term-heading">
               <h3>{term}</h3>
               <span>{termExams.length} 份題庫，{termExams.reduce((n, e) => n + e.questions.length, 0)} 題</span>
@@ -481,6 +498,7 @@ export default function Practice() {
                 </button>
               )}
             </div>
+            {!termExams.length && <div className="empty-state"><BookOpen size={22}/> 尚無期中題庫　<button className="chip" onClick={()=>{setTermFilter(latestTerm);try{localStorage.setItem('quiz-hub-term',latestTerm)}catch{}}}>查看 {latestTerm}</button></div>}
             {!collapsed && termSubjects.map((subject, si) => (
               <section className="subject-block" key={subject.id} aria-labelledby={`subject-${term}-${subject.id}`}>
                 <div className="subject-heading">
@@ -495,7 +513,7 @@ export default function Practice() {
                     const review = e.questions.filter(q => meta[q.id]?.inReview).length;
                     return <button type="button" key={e.exam.id} className="exam-card glass" style={{ animationDelay: `${ei * 70}ms` }} onClick={() => openExam(e)}>
                       <span className="exam-card-top">
-                        <span className="exam-title"><span className="exam-index">{String(ei + 1).padStart(2, '0')}</span>{e.exam.title}</span>
+                        <span className="exam-title"><span className="exam-index">{String(ei + 1).padStart(2, '0')}</span>{homeTitle(e)}</span>
                         {e.exam.type && <span className="exam-type-tag">{e.exam.type}</span>}
                         <ChevronRight size={18} className="exam-arrow" />
                       </span>
@@ -504,7 +522,7 @@ export default function Practice() {
                         <span>{e.sets.length} 個單元，{e.questions.length} 題</span>
                         <span>{done > 0 ? `已作答 ${done} 題，答對 ${right} 題，正確率 ${Math.round(right / done * 100)}%` : '尚未作答'}{review > 0 ? `，錯題 ${review} 題` : ''}</span>
                       </span>
-                      <span className="exam-progress segmented" role="progressbar" aria-label={`${e.exam.title}作答進度`} aria-valuemin={0} aria-valuemax={e.questions.length} aria-valuenow={done}>
+                      <span className="exam-progress segmented" role="progressbar" aria-label={`${homeTitle(e)}作答進度`} aria-valuemin={0} aria-valuemax={e.questions.length} aria-valuenow={done}>
                         <span className="seg-right" style={{ width: `${e.questions.length ? right / e.questions.length * 100 : 0}%` }} />
                         <span className="seg-wrong" style={{ width: `${e.questions.length ? wrong / e.questions.length * 100 : 0}%` }} />
                       </span>
@@ -515,7 +533,7 @@ export default function Practice() {
             ))}
           </section>;
         })}
-        <footer className="home-footer">v20261228-03　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
+        <footer className="home-footer">v20261228-04　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
       </main>
       {panels}
     </div>;
@@ -772,7 +790,7 @@ export default function Practice() {
         </>}
       </main>
     </div>
-    <footer className="exam-footer">v20261228-03</footer>
+    <footer className="exam-footer">v20261228-04</footer>
     {confirmReset && (
       <div className="panel-overlay" role="dialog" aria-modal="true" aria-label="確認全部重刷"
         onClick={() => setConfirmReset(false)}>
