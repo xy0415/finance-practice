@@ -149,6 +149,7 @@ const FORMULAS: { group: string; items: [string, string][] }[] = [
 ];
 
 export default function Practice() {
+  const [subjectFilter,setSubjectFilter]=useState<string | null>(null);
   const [chapter,setChapter] = useState<string | null>(null);
   const [examId, setExamId] = useState<string | null>(null);
   const [setId, setSetId] = useState<string | null>(null);
@@ -427,42 +428,57 @@ export default function Practice() {
 
   // ── 首頁：科目分類總覽 ──────────────────────────────────────
   if (!exam) {
-    const totalDone = allQuestions.filter(q => qDone(q)).length;
-    const totalRight = allQuestions.filter(q => qRight(q)).length;
+    const available = subjects.filter(s=>s.exams.some(e=>examTerm(e)===termFilter));
+    const activeSubject = available.find(s=>s.id===subjectFilter) ?? available[0];
+    const scoped = activeSubject?.exams.filter(e=>examTerm(e)===termFilter) ?? [];
+    const questions = scoped.flatMap(e=>e.questions);
+    const totalDone = questions.filter(qDone).length;
+    const totalRight = questions.filter(qRight).length;
     const accuracy = totalDone ? Math.round(totalRight / totalDone * 100) : null;
-    const reviewCount = allQuestions.filter(q => meta[q.id]?.inReview).length;
-    const chapters = [
-      {group:'第六章', name:'債券評價', Icon:BookOpen},
-      {group:'第八章', name:'投資決策', Icon:ChartNoAxesCombined},
-      {group:'第九章', name:'現金流量', Icon:Coins},
-      {group:'第十章', name:'資本預算', Icon:Calculator},
-    ].map(c => {
-      const units = exams.flatMap(e => e.sets.filter(u => u.group===c.group).map(u=>{
-        const questions=e.questions.filter(q=>q.setId===u.id);
-        return {e,u,total:questions.length,done:questions.filter(qDone).length};
-      }));
-      return {...c,units,total:units.reduce((n,u)=>n+u.total,0),done:units.reduce((n,u)=>n+u.done,0)};
+    const reviewCount = questions.filter(q=>meta[q.id]?.inReview).length;
+    const units = scoped.flatMap(e=>e.sets.map(u=>{
+      const items=e.questions.filter(q=>q.setId===u.id);
+      return {e,u,total:items.length,done:items.filter(qDone).length};
+    })).filter(unit=>unit.total>0);
+    const chapters = [...new Set(units.map(({u})=>u.group || u.shortTitle))].map((group,i)=>{
+      const members=units.filter(({u})=>(u.group || u.shortTitle)===group);
+      const name=members.length>1 ? members[0].u.shortTitle.replace(/\s+\d+$/, '') : members[0].u.shortTitle;
+      return {group,name,Icon:[BookOpen,ChartNoAxesCombined,Coins,Calculator][i%4],units:members,
+        total:members.reduce((n,u)=>n+u.total,0),done:members.reduce((n,u)=>n+u.done,0)};
     });
     const selected=chapters.find(c=>c.group===chapter);
-    const resumeExam = resume ? exams.find(e => e.exam.id === resume.examId) : null;
+    const resumeExam = resume ? scoped.find(e => e.exam.id === resume.examId) : null;
     const resumeSet = resumeExam?.sets.find(s => s.id === resume!.setId);
     return <div className="app-shell">
       {header}
       <main className="home-content">
-        <section className="home-ledger" aria-label="作答進度總覽">
-          <div className="tree-head"><h2>章節技能樹</h2><div className="ledger-stats">
-            <span><b>{totalDone}</b> / {totalQuestions} 已作答</span>
+        <div className="term-chips" role="group" aria-label="考試分類">
+          {['全部', ...allTerms].map(t => (
+            <button type="button" key={t} className={`chip${termFilter === t ? ' on' : ''}`}
+              aria-pressed={termFilter === t}
+              onClick={() => { setChapter(null); setSubjectFilter(null); setTermFilter(t); try { localStorage.setItem('quiz-hub-term', t); } catch { /* ignore */ } }}>
+              {t}
+            </button>
+          ))}
+        </div>
+        {available.length>1 && <div className="term-chips" role="group" aria-label="科目">
+          {available.map(s=><button key={s.id} type="button" className={'chip'+(activeSubject?.id===s.id?' on':'')}
+            aria-pressed={activeSubject?.id===s.id} onClick={()=>{setChapter(null);setSubjectFilter(s.id)}}>{s.name}</button>)}
+        </div>}
+        {chapters.length>0 && <section className="home-ledger" aria-label="作答進度總覽">
+          <div className="tree-head"><h2>{activeSubject?.name} · 章節技能樹</h2><div className="ledger-stats">
+            <span><b>{totalDone}</b> / {questions.length} 已作答</span>
             <span><b>{totalRight}</b> 答對</span>
             <span>{accuracy === null ? '正確率 —' : <>正確率 <b>{accuracy}%</b></>}</span>
             {reviewCount > 0 && <span>錯題複習 <b>{reviewCount}</b> 題</span>}
           </div>
           </div>
-          <div className="skill-path">
+          <div className="skill-path" style={{gridTemplateColumns:"repeat("+Math.min(4,chapters.length)+",minmax(0,1fr))"}}>
             {chapters.map(({group,name,Icon,total,done},i)=>
               <button type="button" key={group} aria-expanded={chapter===group}
                 aria-label={group+' '+name+'，已作答 '+done+' / '+total+' 題'}
                 onClick={()=>setChapter(chapter===group?null:group)}>
-                {i>0 && <svg className="skill-link" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+                {i%4!==0 && <svg className="skill-link" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
                   <path d={i===2?'M0 20 C35 -16 65 56 100 20':'M0 20 C35 56 65 -16 100 20'} fill="none" stroke="currentColor" strokeWidth="2.5" vectorEffect="non-scaling-stroke"/>
                 </svg>}
                 <span className="skill-ring">
@@ -493,32 +509,23 @@ export default function Practice() {
             </button>
           )}
           {reviewCount > 0 && (() => {
-            const target = exams.find(e => e.questions.some(q => meta[q.id]?.inReview));
+            const target = scoped.find(e => e.questions.some(q => meta[q.id]?.inReview));
             return target ? <button type="button" className="resume-button review-entry" onClick={() => {
               openExam(target);
               setTimeout(() => setMode('review'), 50);
             }}>錯題複習（{reviewCount} 題）<ChevronRight size={15} /></button> : null;
           })()}
-        </section>
-        <div className="term-chips" role="group" aria-label="考試分類">
-          {['全部', ...allTerms].map(t => (
-            <button type="button" key={t} className={`chip${termFilter === t ? ' on' : ''}`}
-              aria-pressed={termFilter === t}
-              onClick={() => { setTermFilter(t); try { localStorage.setItem('quiz-hub-term', t); } catch { /* ignore */ } }}>
-              {t}
-            </button>
-          ))}
-        </div>
+        </section>}
         {(termFilter === '全部' ? allTerms.filter(t=>exams.some(e=>examTerm(e)===t)) : allTerms.filter(t => t === termFilter)).map(term => {
           const termExams = exams.filter(e => examTerm(e) === term);
           const collapsed = termFilter === '全部' && term !== latestTerm && !expandedTerms[term];
           const termSubjects = subjects
             .map(s => ({ ...s, exams: s.exams.filter(e => examTerm(e) === term) }))
-            .filter(s => s.exams.length > 0);
+            .filter(s => s.exams.length > 0 && (termFilter==='全部' || s.id===activeSubject?.id));
           return <section className="term-block" key={term} aria-label={`${term} 考試`}>
             <div className="term-heading">
               <h3>{term}</h3>
-              <span>{termExams.length} 份題庫，{termExams.reduce((n, e) => n + e.questions.length, 0)} 題</span>
+              <span>{(termFilter==="全部"?termExams:scoped).length} 份題庫，{(termFilter==="全部"?termExams:scoped).reduce((n, e) => n + e.questions.length, 0)} 題</span>
               {termFilter === '全部' && term !== latestTerm && (
                 <button type="button" className="tool-button" aria-expanded={!collapsed}
                   onClick={() => setExpandedTerms(old => ({ ...old, [term]: collapsed }))}>
@@ -561,7 +568,7 @@ export default function Practice() {
             ))}
           </section>;
         })}
-        <footer className="home-footer">v20261228-05　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
+        <footer className="home-footer">v20261228-06　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
       </main>
       {panels}
     </div>;
@@ -818,7 +825,7 @@ export default function Practice() {
         </>}
       </main>
     </div>
-    <footer className="exam-footer">v20261228-05</footer>
+    <footer className="exam-footer">v20261228-06</footer>
     {confirmReset && (
       <div className="panel-overlay" role="dialog" aria-modal="true" aria-label="確認全部重刷"
         onClick={() => setConfirmReset(false)}>
