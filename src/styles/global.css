@@ -759,3 +759,29 @@ html{scroll-padding-top:86px}
 .main-content .back-button,.main-content .mode-tabs,.unit-tabs-wrap,.main-content .unit-header,.main-content .toolbar{margin-bottom:6px}
 .main-content .unit-header{margin-top:6px}
 }
+
+/* Chapter progress */
+.tree-head,.skill-units button{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.tree-head h2{font-size:17px;font-weight:800;margin:0}
+.tree-head .ledger-stats{margin:0;align-items:baseline}
+.skill-path{display:grid;grid-template-columns:repeat(4,1fr);margin:20px 0 2px;--diameter:clamp(52px,15vw,86px);isolation:isolate}
+.skill-path button{display:flex;position:relative;align-items:center;flex-direction:column;gap:4px;border:0;padding:0;min-width:0;border-radius:12px;background:none;font:inherit;color:var(--color-muted);font-size:13px;font-variant-numeric:tabular-nums}
+.skill-link{position:absolute;left:calc(-50% + var(--diameter)/2 - 2px);width:calc(100% - var(--diameter) + 4px);top:calc(var(--diameter)*.3);height:calc(var(--diameter)*.4);color:color-mix(in srgb,var(--color-accent) 46%,var(--color-card));z-index:-1}
+.skill-ring{width:var(--diameter);height:var(--diameter);display:grid;place-items:center;position:relative;background:var(--color-card);border-radius:50%;margin-bottom:6px;transition:background .22s ease}
+.skill-ring svg:first-child{width:100%;position:absolute;color:color-mix(in srgb,var(--color-accent) 20%,var(--color-card))}
+.skill-ring svg:last-child{width:42%;height:42%;stroke-width:1.8;color:var(--color-accent)}
+.skill-path strong{font-size:15px;color:var(--color-ink)}
+.skill-path button[aria-expanded=true] .skill-ring,.skill-path button:hover .skill-ring{background:var(--color-paper-2)}
+.skill-path button[aria-expanded=true] strong{color:var(--color-accent);text-decoration:underline;text-underline-offset:3px}
+.skill-units{margin-top:16px}
+.skill-units button{background:none;color:var(--color-ink);width:100%;min-height:48px;padding:8px 4px;border:0;border-top:1px solid var(--color-rule);font:inherit;font-size:14px;flex-wrap:nowrap;text-align:left}
+.skill-units button span+span{margin-left:auto;white-space:nowrap;color:var(--color-muted)}
+.skill-units button:hover{color:var(--color-accent)}
+@media(max-width:639px){
+.skill-path{margin:16px -10px 0;--diameter:clamp(48px,15vw,70px)}
+.skill-path strong{font-size:13px}
+.skill-link{height:12px;top:calc(var(--diameter)/2 - 6px)}
+.skill-path button{font-size:12px}
+.tree-head{gap:6px}
+.tree-head .ledger-stats{gap:4px 12px}
+}

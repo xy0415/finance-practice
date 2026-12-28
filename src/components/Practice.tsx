@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BookOpen, ChevronLeft, ChevronRight, Check, X, RotateCcw, ArrowUpRight, ArrowLeft,
+  ChartNoAxesCombined, Coins, Calculator, BookOpen, ChevronLeft, ChevronRight, Check, X, RotateCcw, ArrowUpRight, ArrowLeft,
   Star, Settings, Sigma, FileUp, Timer, ListChecks, Shuffle,
 } from 'lucide-react';
 import { Button } from './ui/button';
@@ -149,6 +149,7 @@ const FORMULAS: { group: string; items: [string, string][] }[] = [
 ];
 
 export default function Practice() {
+  const [chapter,setChapter] = useState<string | null>(null);
   const [examId, setExamId] = useState<string | null>(null);
   const [setId, setSetId] = useState<string | null>(null);
   const [position, setPosition] = useState(0);
@@ -430,29 +431,56 @@ export default function Practice() {
     const totalRight = allQuestions.filter(q => qRight(q)).length;
     const accuracy = totalDone ? Math.round(totalRight / totalDone * 100) : null;
     const reviewCount = allQuestions.filter(q => meta[q.id]?.inReview).length;
-    const tickExam = new Map<string, ExamData>();
-    for (const e of exams) for (const q of e.questions) tickExam.set(q.id, e);
+    const chapters = [
+      {group:'第六章', name:'債券評價', Icon:BookOpen},
+      {group:'第八章', name:'投資決策', Icon:ChartNoAxesCombined},
+      {group:'第九章', name:'現金流量', Icon:Coins},
+      {group:'第十章', name:'資本預算', Icon:Calculator},
+    ].map(c => {
+      const units = exams.flatMap(e => e.sets.filter(u => u.group===c.group).map(u=>{
+        const questions=e.questions.filter(q=>q.setId===u.id);
+        return {e,u,total:questions.length,done:questions.filter(qDone).length};
+      }));
+      return {...c,units,total:units.reduce((n,u)=>n+u.total,0),done:units.reduce((n,u)=>n+u.done,0)};
+    });
+    const selected=chapters.find(c=>c.group===chapter);
     const resumeExam = resume ? exams.find(e => e.exam.id === resume.examId) : null;
     const resumeSet = resumeExam?.sets.find(s => s.id === resume!.setId);
     return <div className="app-shell">
       {header}
       <main className="home-content">
         <section className="home-ledger" aria-label="作答進度總覽">
-          <div className="ledger-stats">
+          <div className="tree-head"><h2>章節技能樹</h2><div className="ledger-stats">
             <span><b>{totalDone}</b> / {totalQuestions} 已作答</span>
             <span><b>{totalRight}</b> 答對</span>
             <span>{accuracy === null ? '正確率 —' : <>正確率 <b>{accuracy}%</b></>}</span>
             {reviewCount > 0 && <span>錯題複習 <b>{reviewCount}</b> 題</span>}
           </div>
-          <div className="tick-strip" role="group" aria-label="每一格代表一題，點按進入該題庫">
-            {allQuestions.map((q, i) => {
-              const state = qStatus(q);
-              return <button type="button" key={q.id} className={`tick tick-${state}`} style={{ animationDelay: `${Math.min(i * 6, 600)}ms` }}
-                aria-label={`第 ${i + 1} 題，${state === 'todo' ? '未作答' : state === 'partial' ? '部分作答' : state === 'right' ? '答對' : '答錯'}，進入${homeTitle(tickExam.get(q.id)!)}`}
-                onClick={() => openExam(tickExam.get(q.id)!)} />;
-            })}
           </div>
-          <div className="ledger-legend" aria-hidden="true"><span className="legend-dot legend-right" />答對<span className="legend-dot legend-wrong" />答錯<span className="legend-dot legend-todo" />未作答</div>
+          <div className="skill-path">
+            {chapters.map(({group,name,Icon,total,done},i)=>
+              <button type="button" key={group} aria-expanded={chapter===group}
+                aria-label={group+' '+name+'，已作答 '+done+' / '+total+' 題'}
+                onClick={()=>setChapter(chapter===group?null:group)}>
+                {i>0 && <svg className="skill-link" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+                  <path d={i===2?'M0 20 C35 -16 65 56 100 20':'M0 20 C35 56 65 -16 100 20'} fill="none" stroke="currentColor" strokeWidth="2.5" vectorEffect="non-scaling-stroke"/>
+                </svg>}
+                <span className="skill-ring">
+                  <svg viewBox="0 0 100 100" aria-hidden="true">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeWidth="9"/>
+                    {done>0 && <circle cx="50" cy="50" r="45" fill="none" pathLength="100" stroke="var(--color-accent)" strokeWidth="9" strokeLinecap="round" transform="rotate(-90 50 50)" strokeDasharray={100*done/total+' 100'}/>}
+                  </svg>
+                  <Icon aria-hidden="true"/>
+                </span>
+                <strong>{name}</strong><span>{done} / {total}</span>
+              </button>)}
+          </div>
+          {selected && <div className="skill-units">
+            {selected.units.map(({e,u,done,total})=>
+              <button type="button" key={u.id} onClick={()=>{setSetId(u.id);setChapter(null);openExam(e)}}>
+                <span>{homeTitle(e)} · {u.shortTitle}</span><span>{done} / {total}</span><ChevronRight size={16}/>
+              </button>)}
+          </div>}
           {resumeExam && resumeSet && totalDone > 0 && (
             <button type="button" className="resume-button" onClick={() => {
               setSetId(resume!.setId); setPosition(resume!.position);
@@ -533,7 +561,7 @@ export default function Practice() {
             ))}
           </section>;
         })}
-        <footer className="home-footer">v20261228-04　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
+        <footer className="home-footer">v20261228-05　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
       </main>
       {panels}
     </div>;
@@ -790,7 +818,7 @@ export default function Practice() {
         </>}
       </main>
     </div>
-    <footer className="exam-footer">v20261228-04</footer>
+    <footer className="exam-footer">v20261228-05</footer>
     {confirmReset && (
       <div className="panel-overlay" role="dialog" aria-modal="true" aria-label="確認全部重刷"
         onClick={() => setConfirmReset(false)}>
