@@ -42,6 +42,7 @@ export default function CalculationParts({ questionId, parts, drafts, submitted,
   };
 
   return <form className="calculation-parts" onSubmit={submitAll} noValidate>
+    {parts.some(part=>part.fields.some(f=>f.kind==='number')) && <p className="precision-note">取到小數點後第二位</p>}
     {parts.map(part => {
       const key = `${questionId}:${part.id}`;
       const answer = submitted[key];
@@ -52,12 +53,10 @@ export default function CalculationParts({ questionId, parts, drafts, submitted,
         <div className="part-heading"><h4 id={`${key}-title`}>{title}</h4><p>{part.prompt}</p></div>
         <div className="part-columns">
           <div className="part-form">
-            {part.fields.some(f => f.kind === 'number') && <p className="precision-note">數字取到小數點後兩位</p>}
-            {part.fields.map(f => <fieldset className="part-field" key={f.id} disabled={done}>
-              <legend>{f.label}{f.kind === 'number' && <span className="field-unit">（{f.unit}）</span>}</legend>
+            {part.fields.map((f,index) => <fieldset className="part-field" aria-label={title+" 第 "+(index+1)+" 欄"} key={f.id} disabled={done}>
               {f.kind === 'number' ? <div className="number-entry">
-                <input aria-label={`${title} ${f.label}（${f.unit}），小數點後兩位`} type="text" inputMode="decimal" autoComplete="off" value={values[f.id] || ''} placeholder="0.00" onChange={e => update(f.id, e.target.value)} onBlur={() => { const v = normalizeNumber(values[f.id] || ''); if (v !== null) update(f.id, v); }} />
-                <button type="button" aria-label={`切換${f.label}正負號`} onClick={() => { const raw = values[f.id] || ''; update(f.id, raw.startsWith('-') ? raw.slice(1) : `-${raw}`); }}>±</button>
+                <input aria-label={title+" 第 "+(index+1)+" 欄，取到小數點後第二位"} type="text" inputMode="decimal" autoComplete="off" value={values[f.id] || ''} onChange={e => update(f.id, e.target.value)} onBlur={() => { const v = normalizeNumber(values[f.id] || ''); if (v !== null) update(f.id, v); }} />
+                <button type="button" aria-label={title+" 第 "+(index+1)+" 欄切換正負號"} onClick={() => { const raw = values[f.id] || ''; update(f.id, raw.startsWith('-') ? raw.slice(1) : `-${raw}`); }}>±</button>
               </div> : <div className="part-choices">{f.choices!.map(option => <label className={values[f.id] === option ? 'chosen' : ''} key={option}>
                 <input type="radio" name={`${key}:${f.id}`} value={option} checked={values[f.id] === option} onChange={() => update(f.id, option)} /><span>{option}</span>
               </label>)}</div>}
@@ -65,10 +64,10 @@ export default function CalculationParts({ questionId, parts, drafts, submitted,
             </fieldset>)}
             {done && <p className={partCorrect(part, answer) ? 'text-correct' : 'text-wrong'} role="status">{partCorrect(part, answer) ? '本小題答對' : '本小題需複習'}</p>}
           </div>
-          <div className="part-explanation" aria-live="polite">
+          {done && <div className="part-explanation" aria-live="polite">
             <h5>{title}詳解</h5>
-            {done ? <><div className="part-explanation-body">{part.explanation.map((text, i) => <p key={i}>{text}</p>)}</div><p className="part-correct-answer"><b>正確答案</b><span>{part.correctAnswer}</span></p></> : <p className="muted">整題送出後顯示詳解與正確答案</p>}
-          </div>
+            <div className="part-explanation-body">{part.explanation.map((text, i) => <p key={i}>{text}</p>)}</div><p className="part-correct-answer"><b>正確答案</b><span>{part.correctAnswer}</span></p>
+          </div>}
         </div>
       </section>;
     })}

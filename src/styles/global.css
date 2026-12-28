@@ -710,3 +710,52 @@ html[data-theme="dark"] .brand-quiz{color:#98e3ff}
 /* 星號題目模式與各模式紀錄分開（2026-12-27） */
 .mode-note-inline{color:var(--color-muted);font-size:12px;line-height:1.8;align-self:center}
 .toolbar .reset-all:disabled{opacity:.45;cursor:not-allowed}
+
+/* Compact practice layout, using the original theme tokens. */
+.home-content,.main-content{width:100%;max-width:1008px;margin:auto;padding:24px 24px calc(64px + env(safe-area-inset-bottom))}
+.main-content{margin-block:0}
+.main-content .back-button,.mode-tabs,.unit-tabs-wrap,.unit-header,.toolbar{margin-bottom:12px}
+.main-content .unit-header{margin-top:12px}
+.question-nav{position:relative;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;gap:8px;padding:6px 3px;margin:0 0 10px;scrollbar-width:thin}
+.question-nav .question-number{flex:0 0 32px;height:32px;width:32px;font-size:13px;border-radius:50%;position:relative}
+.question-number:before{content:"";position:absolute;inset:-6px -3px}
+.calculation-parts .part-block{padding:12px 0}
+.part-heading h4,.part-heading p{display:inline;line-height:1.6;margin:0}
+.part-heading h4{font-size:15px;margin-right:10px;white-space:nowrap}
+.part-heading{margin-bottom:8px}
+.part-columns{gap:12px;grid-template-columns:minmax(0,1fr)}
+.part-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;max-width:680px;align-items:start}
+.part-field,.part-form>p{margin:0}
+.part-form>p{grid-column:1/-1}
+.part-field:only-child{max-width:420px}
+.part-explanation{border:0;border-top:1px solid var(--color-rule);padding:12px 0 0}
+.number-entry input,.number-entry button{min-height:44px}
+.precision-note{font-size:13px;margin:0 0 8px}
+.calc-submit-row{margin-top:4px;padding-top:12px}
+@media(max-width:639px){
+.home-content,.main-content{padding:12px 16px calc(48px + env(safe-area-inset-bottom))}
+.question-nav{gap:0;padding-inline:0}
+.question-nav .question-number{margin:0 max(2px,calc(100% / 18 - 16px))}
+.part-form{grid-template-columns:1fr}
+.calculation-parts .part-block{padding:10px 0}
+}
+body{min-height:100dvh}
+html{scroll-padding-top:86px}
+.unit-tabs-wrap{position:static}
+.unit-progress{flex:none;white-space:nowrap}
+.main-content .mode-tabs{flex-wrap:nowrap;overflow:auto;gap:6px;padding:4px 0}
+.main-content .mode-tab{white-space:nowrap;flex:none;padding:8px 18px;min-height:44px}
+.main-content #question-title{margin:12px 0 16px;line-height:1.65}
+.main-content .question-card{padding:20px}
+.main-content .option{min-height:48px;padding:10px 12px}
+.options{gap:9px}
+@media(max-width:639px){
+.main-content .mode-tab{font-size:13px;letter-spacing:0;padding:8px 11px}
+.main-content .question-card{padding:16px}
+.main-content .unit-header h2{font-size:17px}
+.main-content .unit-header{gap:8px}
+.main-content .unit-progress .muted{font-size:11px}
+.main-content .unit-label{display:none}
+.main-content .back-button,.main-content .mode-tabs,.unit-tabs-wrap,.main-content .unit-header,.main-content .toolbar{margin-bottom:6px}
+.main-content .unit-header{margin-top:6px}
+}

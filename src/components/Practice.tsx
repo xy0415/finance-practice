@@ -356,6 +356,11 @@ export default function Practice() {
   const qDone = (q: Question) => qStatus(q) === 'right' || qStatus(q) === 'wrong';
   const qRight = (q: Question) => qStatus(q) === 'right';
 
+  useEffect(()=>{
+    const current=document.querySelector<HTMLElement>('.question-nav .current');
+    const row=current?.parentElement;
+    if(row && current) row.scrollLeft=current.offsetLeft-(row.clientWidth-current.offsetWidth)/2;
+  },[examId,mode,position,mockPos,setId,filter,mockIds,reviewIds,starredIds]);
   const header = (
     <header className="topbar glass">
       <button type="button" onClick={goHome} className="brand" aria-label="FinQuiz 首頁">
@@ -510,7 +515,7 @@ export default function Practice() {
             ))}
           </section>;
         })}
-        <footer className="home-footer">v20261227-2148　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
+        <footer className="home-footer">v20261228-03　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
       </main>
       {panels}
     </div>;
@@ -767,7 +772,7 @@ export default function Practice() {
         </>}
       </main>
     </div>
-    <footer className="exam-footer">v20261227-2148</footer>
+    <footer className="exam-footer">v20261228-03</footer>
     {confirmReset && (
       <div className="panel-overlay" role="dialog" aria-modal="true" aria-label="確認全部重刷"
         onClick={() => setConfirmReset(false)}>
@@ -862,8 +867,8 @@ function QuestionView(props: {
         if (display < optionOrder.length) props.onSelect(optionOrder[display]);
       } else if (e.key === 'Enter' && answered) props.onNext();
       else if (e.key === 'Enter' && !answered && pending !== undefined && !q.parts && !isNumeric(q)) props.onAnswer();
-      else if (e.key === 'ArrowLeft') props.onPrev();
-      else if (e.key === 'ArrowRight') props.onNext();
+      else if (e.key === 'ArrowLeft') {e.preventDefault();props.onPrev();}
+      else if (e.key === 'ArrowRight') {e.preventDefault();props.onNext();}
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -905,9 +910,9 @@ function QuestionView(props: {
           if (Number.isFinite(v) && props.numericInput.trim() !== '') props.onAnswer(v);
         }}>
           <input type="text" inputMode="decimal" value={answered ? String(selected) : props.numericInput}
-            disabled={answered} placeholder="輸入數值答案" aria-label="數值答案"
+            disabled={answered} placeholder="取到小數點後第二位" aria-label="數值答案"
             onChange={e => props.setNumericInput(e.target.value)} />
-          {q.unit && <span className="numeric-unit">{q.unit}</span>}
+
           {!answered && <Button type="submit">送出答案</Button>}
         </form>
       ) : (
@@ -1051,10 +1056,10 @@ function MockView(props: {
           const v = Number(numeric.replace(/,/g, ''));
           if (Number.isFinite(v) && numeric.trim() !== '') props.onAnswer(q.id, v);
         }}>
-          <input type="text" inputMode="decimal" aria-label="數值答案" placeholder="輸入數值答案"
+          <input type="text" inputMode="decimal" aria-label="數值答案" placeholder="取到小數點後第二位"
             value={mockAnswers[q.id] !== undefined && numeric === '' ? String(mockAnswers[q.id]) : numeric}
             onChange={e => setNumeric(e.target.value)} />
-          {q.unit && <span className="numeric-unit">{q.unit}</span>}
+
           <Button type="submit">記錄答案</Button>
         </form>
       ) : (
