@@ -1,0 +1,16 @@
+{
+  "id": "/finance-practice/",
+  "name": "FinQuiz",
+  "short_name": "FinQuiz",
+  "lang": "zh-Hant-TW",
+  "description": "財務管理刷題與錯題複習",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8F9FB",
+  "theme_color": "#17365D",
+  "icons": [
+    {"src":"icons/finquiz-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icons/finquiz-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

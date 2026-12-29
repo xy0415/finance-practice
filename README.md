@@ -58,3 +58,16 @@ npm run pages
 - `exam.type`：考試類型，如 `"期中"`、`"期末"`、`"小考"`、`"作業"`、`"練習"`，顯示為考試列上的標籤；缺欄位不顯示標籤。
 
 範例見 `src/data/subjects/_template.json.example`。
+
+
+## iPhone 網頁 App（PWA）
+
+1. 使用 Safari 開啟正式網站，等首頁完整載入。
+2. 分享 → 加入主畫面 → 開啟「打開為網頁 App」→ 加入。
+3. 從 FinQuiz 圖示首次開啟時保持網路連線，讓題庫和介面完成快取。之後可離線刷題；瀏覽器仍可能因儲存空間不足或清除網站資料而移除快取。
+
+App 與 Safari 若使用不同儲存空間，可先在原 Safari「設定 → 作答紀錄備份」備份，再在主畫面 App 的同一區域還原。還原前會提示確認；所有備份皆只在本機，不會上傳、沒有跨裝置自動同步。
+
+PWA 使用相同的 GitHub Pages 路徑 `/finance-practice/`，不改既有題庫與 localStorage 欄位。每次 `npm run build` 自動產生無外部依賴的 service worker，完整快取該次發布的頁面、程式及圖示。新版會在使用者關閉舊頁面後啟用，不會強制重整作答中的頁面。若需要新版，請連網並關閉再重新開啟 App。
+
+驗證：`npm run build` 後執行 `npm run test:pwa`，測試 manifest、圖示、service worker 啟用、離線重新載入與作答、跨隔離瀏覽器環境的本機備份還原；實體 iPhone 安裝仍需裝置實測。

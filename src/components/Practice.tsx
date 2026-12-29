@@ -6,6 +6,7 @@ import {
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 import CalculationParts from './CalculationParts';
+import { makeBackup, parseBackup, restoreBackup } from '../lib/progressBackup';
 import { partCorrect, type Part, type Responses } from '../lib/grading';
 
 // ── 題庫自動載入 ──────────────────────────────────────────────
@@ -523,7 +524,7 @@ export default function Practice() {
             ))}
           </section>;
         })}
-        <footer className="home-footer">v20261229-02　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
+        <footer className="home-footer">v20261229-03　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
       </main>
       {panels}
     </div>;
@@ -1132,6 +1133,30 @@ function MockView(props: {
 
 // ── 設定 ────────────────────────────────────────────────────────
 function SettingsPanel({ settings, onChange }: { settings: Settings; onChange: (s: Settings) => void }) {
+  const backupInput = useRef<HTMLInputElement>(null);
+  const [backupMessage, setBackupMessage] = useState('');
+  const exportProgress = () => {
+    try {
+      const data = makeBackup(localStorage);
+      const url = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+      const link = document.createElement('a');
+      link.href = url; link.download = 'FinQuiz-作答備份.json';
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setBackupMessage('已準備本機備份檔');
+    } catch { setBackupMessage('無法讀取本機作答紀錄'); }
+  };
+  const importProgress = async (file?: File) => {
+    if (!file) return;
+    try {
+      if (file.size > 5_000_000) throw new Error('備份檔過大');
+      const entries = parseBackup(await file.text());
+      if (!window.confirm('還原備份會取代相應的現有作答紀錄及設定。確定還原？')) return;
+      restoreBackup(localStorage, entries);
+      window.location.reload();
+    } catch (e) { setBackupMessage(e instanceof Error ? e.message : '備份還原失敗'); }
+    finally { if (backupInput.current) backupInput.current.value = ''; }
+  };
   const toggle = (key: keyof Settings) => onChange({ ...settings, [key]: !settings[key] });
   const rows: { key: keyof Settings; label: string; hint: string }[] = [
     { key: 'dark', label: '深色模式', hint: '晚上刷題不刺眼' },
@@ -1157,6 +1182,15 @@ function SettingsPanel({ settings, onChange }: { settings: Settings; onChange: (
         ))}
       </span>
     </div>
+    <div className="settings-row">
+      <span><b>作答紀錄備份</b><small>Safari 與主畫面 App 若使用不同儲存空間，可手動移轉。</small></span>
+      <span className="backup-controls">
+        <button className="chip" type="button" onClick={exportProgress}>備份</button>
+        <button className="chip" type="button" onClick={() => backupInput.current?.click()}>還原</button>
+        <input ref={backupInput} type="file" accept=".json,application/json" hidden onChange={e=>void importProgress(e.target.files?.[0])} />
+      </span>
+    </div>
+    {backupMessage && <p role="status" className="settings-note">{backupMessage}</p>}
     <p className="settings-note">鍵盤：1–4 選取、Enter 送出答案（判分後 Enter 下一題）、← → 切題。手機可左右滑動切題。</p>
   </div>;
 }

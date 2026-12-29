@@ -922,3 +922,5 @@ html .study .explanation-card{background:var(--color-card)}
 html .study :is(.calculator-note,.step-index){background:var(--color-paper-2);color:var(--color-accent)}
 html .study .calculator-note>span{color:var(--color-accent)}
 .study .calculator-note p{font-size:calc(15px * var(--font-scale));line-height:1.75}
+
+.backup-controls{display:flex;flex-shrink:0;gap:6px}.backup-controls .chip{white-space:nowrap;min-height:44px}
