@@ -149,6 +149,11 @@ const FORMULAS: { group: string; items: [string, string][] }[] = [
 ];
 
 export default function Practice() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => {
+    setMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
   const [subjectFilter,setSubjectFilter]=useState<string | null>(null);
   const [chapter,setChapter] = useState<string | null>(null);
   const [examId, setExamId] = useState<string | null>(null);
@@ -333,6 +338,7 @@ export default function Practice() {
 
   const openExam = (e: ExamData) => { window.location.hash = `exam=${encodeURIComponent(e.exam.id)}`; };
   const goHome = () => {
+    setMenuOpen(false);
     history.pushState(null, '', window.location.pathname + window.location.search);
     setExamId(null);
     window.scrollTo({ top: 0 });
@@ -612,11 +618,11 @@ export default function Practice() {
   const answered = selected !== undefined;
   const correct = q ? isCorrect(q, selected) : false;
   const completed = setQuestions.filter(item => qDone(item)).length;
-  const chooseSet = (id: string) => { setSetId(id); setPosition(0); setMode('practice'); };
+  const chooseSet = (id: string) => { closeMenu(); setSetId(id); setPosition(0); setMode('practice'); };
   const moveTo = (index: number) => {
     setPosition(Math.max(0, Math.min(index, list.length - 1)));
     setNumericInput(''); setPending(undefined);
-    if (window.matchMedia('(max-width: 900px)').matches) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
   const retry = () => {
     setPending(undefined);
@@ -702,32 +708,30 @@ export default function Practice() {
     setMode('practice'); setFilter('all'); setConfirmReset(false);
   };
 
-  return <div className="app-shell">
+  return <div className={cn('app-shell study', menuOpen && 'menu-open')}>
     <a className="skip-link" href="#question">跳至題目</a>
+    <div className="study-top">
+      <button aria-label="返回首頁" onClick={goHome}><ArrowLeft size={20} /></button>
+      <strong>{exam.subject.name}</strong>
+      {mode !== 'mock' && q && <span>{pos + 1} / {list.length}</span>}
+      <button aria-expanded={menuOpen} aria-controls="study-menu" onClick={() => setMenuOpen(!menuOpen)}>
+        {menuOpen ? '收合' : '單元與模式'} {menuOpen ? <X size={16}/> : <ListChecks size={17}/>}
+      </button>
+      {mode !== 'mock' && q && <i style={{width: ((pos + 1) / list.length * 100) + '%'}} />}
+    </div>
     {header}
     <div className="workspace">
       <main className="main-content">
+        <aside id="study-menu">
         <button type="button" className="back-button" onClick={goHome}><ArrowLeft size={14} />{exam.subject.name}／{exam.exam.title}</button>
 
         <div className="mode-tabs" role="tablist" aria-label="作答模式">
           {([['practice', '練習'], ['review', `錯題複習${reviewCount ? `（${reviewCount}）` : ''}`], ['starred', `星號題目${starredCount ? `（${starredCount}）` : ''}`], ['mock', '模擬考']] as [Mode, string][])
             .map(([m, label]) => <button key={m} type="button" role="tab" aria-selected={mode === m}
               className={cn('mode-tab', mode === m && 'active')}
-              onClick={() => { setMode(m); setPosition(0); setNumericInput(''); }}>{label}</button>)}
+              onClick={() => { closeMenu(); setMode(m); setPosition(0); setNumericInput(''); }}>{label}</button>)}
         </div>
 
-        {mode === 'mock' ? (
-          <MockView
-            exam={exam} ids={mockIds} mockAnswers={mockAnswers} pos={mockPos} done={mockDone}
-            remainMs={mockEnd ? Math.max(0, mockEnd - now) : 0}
-            reviewId={mockReviewId} settings={settings} seed={seed}
-            onStart={startMock}
-            onAnswer={(id, v) => setMockAnswers(old => ({ ...old, [id]: v }))}
-            onMove={setMockPos} onSubmit={submitMock}
-            onReview={setMockReviewId}
-            onRestart={() => { setMockIds(null); setMockDone(false); setMockEnd(null); }}
-          />
-        ) : <>
           {mode === 'practice' && <>
             <UnitTabs sets={exam.sets} currentId={currentSet.id}
               progress={setProgress} completed={completed} total={setQuestions.length}
@@ -738,7 +742,7 @@ export default function Practice() {
             </section>
             <div className="toolbar">
               <select aria-label="篩選題目" value={filter}
-                onChange={e => { setFilter(e.target.value as Filter); setPosition(0); }}>
+                onChange={e => { closeMenu(); setFilter(e.target.value as Filter); setPosition(0); }}>
                 <option value="all">全部題目</option>
                 <option value="todo">未作答</option>
                 <option value="wrong">答錯</option>
@@ -772,16 +776,33 @@ export default function Practice() {
             </div>
           </>}
 
+          {mode !== 'mock' && q && (
+            <nav className="question-nav" aria-label="題號切換">{list.map((item, i) => { const st = activeStatus(item); return <button key={item.id} onClick={() => moveTo(i)} className={cn('question-number', i === pos && 'current', st === 'partial' && 'is-partial', (st === 'right' || st === 'wrong') && (st === 'right' ? 'is-correct' : 'is-wrong'))} aria-label={`第 ${i + 1} 題${st === 'todo' ? '，未作答' : st === 'partial' ? '，部分作答' : st === 'right' ? '，答對' : '，答錯'}`} aria-current={i === pos ? 'step' : undefined}>{i + 1}</button>; })}</nav>
+          )}
+        </aside>
+        <div className="study-body">
+        {mode === 'mock' ? (
+          <MockView
+            exam={exam} ids={mockIds} mockAnswers={mockAnswers} pos={mockPos} done={mockDone}
+            remainMs={mockEnd ? Math.max(0, mockEnd - now) : 0}
+            reviewId={mockReviewId} settings={settings} seed={seed}
+            onStart={startMock}
+            onAnswer={(id, v) => setMockAnswers(old => ({ ...old, [id]: v }))}
+            onMove={setMockPos} onSubmit={submitMock}
+            onReview={setMockReviewId}
+            onRestart={() => { setMockIds(null); setMockDone(false); setMockEnd(null); }}
+          />
+        ) : <>
           {!q ? (
             <div className="empty-state">
               {mode === 'review'
                 ? '目前沒有待複習的錯題。練習模式答錯的題目會自動收集到這裡。'
                 : mode === 'starred'
-                  ? '目前沒有星號題目。在題目右上角點星號勾選後，會收集到這裡。'
+                  ? '目前沒有星號題目。在底部點星號收藏後，會收集到這裡。'
                   : '沒有符合篩選條件的題目，換個篩選試試。'}
             </div>
           ) : <>
-            <nav className="question-nav" aria-label="題號切換">{list.map((item, i) => { const st = activeStatus(item); return <button key={item.id} onClick={() => moveTo(i)} className={cn('question-number', i === pos && 'current', st === 'partial' && 'is-partial', (st === 'right' || st === 'wrong') && (st === 'right' ? 'is-correct' : 'is-wrong'))} aria-label={`第 ${i + 1} 題${st === 'todo' ? '，未作答' : st === 'partial' ? '，部分作答' : st === 'right' ? '，答對' : '，答錯'}`} aria-current={i === pos ? 'step' : undefined}>{i + 1}</button>; })}</nav>
+
             <QuestionView
               q={q} pos={pos} total={list.length} selected={selected} pending={pending} answered={answered} correct={correct}
               meta={meta[q.id]} settings={settings} seed={seed}
@@ -823,9 +844,10 @@ export default function Practice() {
             />
           </>}
         </>}
+        </div>
       </main>
     </div>
-    <footer className="exam-footer">v20261228-06</footer>
+    <footer className="exam-footer">v20261229-01</footer>
     {confirmReset && (
       <div className="panel-overlay" role="dialog" aria-modal="true" aria-label="確認全部重刷"
         onClick={() => setConfirmReset(false)}>
@@ -857,7 +879,7 @@ function UnitTabs(props: {
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     listRef.current?.querySelector('[aria-selected="true"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      ?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
   }, [props.currentId]);
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -905,6 +927,24 @@ function QuestionView(props: {
   touchX: { current: number | null };
 }) {
   const { q, pos, total, selected, pending, answered, correct, meta, settings } = props;
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const update = () => {
+      const inset = viewport.scale === 1
+        ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0;
+      document.documentElement.style.setProperty('--keyboard-inset', inset + 'px');
+    };
+    update();
+    viewport.addEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    return () => {
+      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('scroll', update);
+      document.documentElement.style.removeProperty('--keyboard-inset');
+    };
+  }, []);
+  const graded = q.parts ? q.parts.every(part => props.partAnswers[q.id + ":" + part.id]) : answered;
   const optionOrder = useMemo(() => {
     const idx = q.options.map((_, i) => i);
     return settings.shuffleOpt ? shuffled(idx, props.seed + q.number * 7919 + q.id.length) : idx;
@@ -914,12 +954,13 @@ function QuestionView(props: {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
+      if (target.closest('#study-menu, .study-top, .panel, .topbar') || (e.key === 'Enter' && target.closest('button') && !target.closest('[data-option]'))) return;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') return;
       if (e.key >= '1' && e.key <= '9' && !answered && !isNumeric(q) && !q.parts) {
         const display = Number(e.key) - 1;
         if (display < optionOrder.length) props.onSelect(optionOrder[display]);
       } else if (e.key === 'Enter' && answered) props.onNext();
-      else if (e.key === 'Enter' && !answered && pending !== undefined && !q.parts && !isNumeric(q)) props.onAnswer();
+      else if (e.key === 'Enter' && !answered && pending !== undefined && !q.parts && !isNumeric(q)) { e.preventDefault(); props.onAnswer(); }
       else if (e.key === 'ArrowLeft') {e.preventDefault();props.onPrev();}
       else if (e.key === 'ArrowRight') {e.preventDefault();props.onNext();}
     };
@@ -944,11 +985,6 @@ function QuestionView(props: {
         <span className="card-heading-actions">
           {difficulty && <span className="difficulty-badge">{difficulty}</span>}
           <span className="muted">{q.parts ? '整題作答' : isNumeric(q) ? '計算題' : '單選'}</span>
-          <button type="button" className={cn('icon-toggle', meta?.favorite && 'on')}
-            aria-label={meta?.favorite ? '取消收藏' : '收藏此題'} aria-pressed={!!meta?.favorite}
-            onClick={() => props.onPatchMeta({ favorite: !meta?.favorite })}>
-            <Star size={16} fill={meta?.favorite ? 'currentColor' : 'none'} />
-          </button>
         </span>
       </div>
       <h3 id="question-title">{q.stem || q.question}</h3>
@@ -957,7 +993,7 @@ function QuestionView(props: {
           drafts={props.partDrafts} submitted={props.partAnswers}
           onDraft={props.onPartDraft} onSubmitAll={props.onPartSubmitAll} onRetryAll={props.onPartRetryAll} />
       ) : isNumeric(q) ? (
-        <form className="numeric-form" onSubmit={e => {
+        <form id="numeric-answer" className="numeric-form" onSubmit={e => {
           e.preventDefault();
           const v = Number(props.numericInput.replace(/,/g, ''));
           if (Number.isFinite(v) && props.numericInput.trim() !== '') props.onAnswer(v);
@@ -966,7 +1002,7 @@ function QuestionView(props: {
             disabled={answered} placeholder="取到小數點後第二位" aria-label="數值答案"
             onChange={e => props.setNumericInput(e.target.value)} />
 
-          {!answered && <Button type="submit">送出答案</Button>}
+
         </form>
       ) : (
         <div className="options" role="group" aria-label="答案選項" key={q.id}>
@@ -981,16 +1017,33 @@ function QuestionView(props: {
           })}
         </div>
       )}
-      {!q.parts && <div className="question-footer"><div className={cn('result', answered && (correct ? 'text-correct' : 'text-wrong'))} role="status" aria-live="polite">{answered ? (correct ? <><Check size={16} />答對</> : <><X size={16} />{isNumeric(q) ? `答錯，正確答案為 ${q.answerValue}${q.unit ?? ''}` : `答錯，正確答案為 ${String.fromCharCode(65 + optionOrder.indexOf(q.correctIndex))}`}</>) : ''}</div>{answered
-        ? <Button variant="ghost" size="sm" onClick={props.onRetry} className="retry"><RotateCcw size={14} />重做此題</Button>
-        : !isNumeric(q) && <Button type="button" className="submit-answer" disabled={pending === undefined} onClick={() => props.onAnswer()}>送出答案</Button>}</div>}
+      {!q.parts && answered && <div className="question-footer"><div className={cn('result', correct ? 'text-correct' : 'text-wrong')} role="status" aria-live="polite">{correct ? <><Check size={16} />答對</> : <><X size={16} />{isNumeric(q) ? `答錯，正確答案為 ${q.answerValue}${q.unit ?? ''}` : `答錯，正確答案為 ${String.fromCharCode(65 + optionOrder.indexOf(q.correctIndex))}`}</>}</div>
+        <Button variant="ghost" size="sm" onClick={props.onRetry} className="retry"><RotateCcw size={14} />重做此題</Button>
+      </div>}
       <details className="note-box" open={!!meta?.note}>
         <summary>我的筆記</summary>
         <textarea value={meta?.note ?? ''} placeholder="寫下這題的理解或易錯點，會存在此瀏覽器"
           aria-label="此題筆記" rows={3}
           onChange={e => props.onPatchMeta({ note: e.target.value })} />
       </details>
-      <div className="pagination"><Button variant="outline" disabled={pos === 0} onClick={props.onPrev}><ChevronLeft size={16} />上一題</Button><span>{pos + 1} / {total}</span><Button disabled={pos === total - 1} onClick={props.onNext}>下一題<ChevronRight size={16} /></Button></div>
+      <div className="study-bar">
+          <button type="button" className={cn('icon-toggle', meta?.favorite && 'on')}
+            aria-label={meta?.favorite ? '取消收藏' : '收藏此題'} aria-pressed={!!meta?.favorite}
+            onClick={() => props.onPatchMeta({ favorite: !meta?.favorite })}>
+            <Star size={21} fill={meta?.favorite ? 'currentColor' : 'none'} />
+          </button>
+        <Button variant="outline" aria-label="上一題" disabled={pos === 0} onClick={props.onPrev}><ChevronLeft /></Button>
+        {graded ? <>
+          <Button variant="outline" aria-label="查看詳解" onClick={() => document.querySelector('.part-explanation, .explanation-body')?.scrollIntoView({block:'start'})}><BookOpen /></Button>
+          <Button disabled={pos === total - 1} onClick={props.onNext}>下一題<ChevronRight /></Button>
+        </>
+          : <>
+            <Button variant="outline" aria-label="跳至下一題" disabled={pos === total - 1} onClick={props.onNext}><ChevronRight /></Button>
+            {q.parts ? <Button form="parts-answer" type="submit">送出整題</Button>
+              : isNumeric(q) ? <Button form="numeric-answer" type="submit" disabled={!props.numericInput.trim()}>送出答案</Button>
+              : <Button type="button" className="submit-answer" disabled={pending === undefined} onClick={() => props.onAnswer()}>送出答案</Button>}
+          </>}
+      </div>
     </section>
     {!q.parts && <ExplanationCard q={q} show={answered} optionOrder={optionOrder} />}
   </div>;

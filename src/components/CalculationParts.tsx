@@ -16,6 +16,10 @@ export default function CalculationParts({ questionId, parts, drafts, submitted,
 
   const submitAll = (event: React.FormEvent) => {
     event.preventDefault();
+    const reportError = (message: string) => {
+      setError(message);
+      requestAnimationFrame(() => document.querySelector('.calc-error')?.scrollIntoView({block: 'center'}));
+    };
     const valuesByKey: Responses = {};
     for (const part of parts) {
       const key = `${questionId}:${part.id}`;
@@ -25,12 +29,12 @@ export default function CalculationParts({ questionId, parts, drafts, submitted,
         if (f.kind === 'number') {
           const parsed = normalizeNumber(values[f.id] || '');
           if (parsed === null) {
-            setError(`「${part.label}」小題尚未填完：請填入所有數字，小數最多兩位；負值請加負號。`);
+            reportError(`「${part.label}」小題尚未填完：請填入所有數字，小數最多兩位；負值請加負號。`);
             return;
           }
           next[f.id] = parsed;
         } else if (!f.choices?.includes(values[f.id])) {
-          setError(`「${part.label}」小題尚未填完：請完成所有選項。`);
+          reportError(`「${part.label}」小題尚未填完：請完成所有選項。`);
           return;
         }
       }
@@ -41,7 +45,7 @@ export default function CalculationParts({ questionId, parts, drafts, submitted,
     onSubmitAll(valuesByKey);
   };
 
-  return <form className="calculation-parts" onSubmit={submitAll} noValidate>
+  return <form id="parts-answer" className="calculation-parts" onSubmit={submitAll} noValidate>
     {parts.some(part=>part.fields.some(f=>f.kind==='number')) && <p className="precision-note">取到小數點後第二位</p>}
     {parts.map(part => {
       const key = `${questionId}:${part.id}`;
@@ -76,7 +80,7 @@ export default function CalculationParts({ questionId, parts, drafts, submitted,
       {done ? <>
         <p className={allRight ? 'text-correct' : 'text-wrong'} role="status">{allRight ? '整題答對' : '整題需複習'}</p>
         <Button type="button" variant="ghost" onClick={() => { onRetryAll(); setError(''); }}><RotateCcw size={14} />重做整題</Button>
-      </> : <Button type="submit" className="submit-answer">送出整題</Button>}
+      </> : null}
     </div>
   </form>;
 }

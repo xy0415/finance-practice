@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import serverChromium from '@sparticuz/chromium';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -9,21 +10,21 @@ const questions=finance.questions;
 const sets=finance.sets.map(s=>({...s,count:questions.filter(q=>q.setId===s.id).length}));
 let server;
 if(!process.env.TEST_URL){
- const root=new URL('../dist/',import.meta.url).pathname;
+ const root=fileURLToPath(new URL('../dist/',import.meta.url));
  server=createServer((req,res)=>{try{const rel=decodeURIComponent(req.url.split('?')[0]).replace(/^\/finance-practice\//,'');const path=resolve(root,rel||'index.html');if(!path.startsWith(root)){res.writeHead(403).end();return;}const body=readFileSync(path);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json'})[extname(path)]||'application/octet-stream');res.end(body);}catch{res.writeHead(404).end();}});
  await new Promise(r=>server.listen(4321,'127.0.0.1',r));
 }
 const target=process.env.TEST_URL||'http://127.0.0.1:4321/finance-practice/';
-const browser=await chromium.launch({executablePath:await serverChromium.executablePath(),headless:true,args:serverChromium.args});
+const browser=await chromium.launch(process.platform==='win32'?{channel:'msedge'}:{executablePath:await serverChromium.executablePath(),headless:true,args:serverChromium.args});
 const results=[];const errors=[];
-const output=new URL('../docs/screenshots/',import.meta.url).pathname;mkdirSync(output,{recursive:true});
+const output=fileURLToPath(new URL('../docs/screenshots/',import.meta.url));mkdirSync(output,{recursive:true});
 try{
  for(const viewport of [{width:1440,height:1000},{width:390,height:844},{width:320,height:740}].filter(v=>!process.env.TEST_WIDTHS||process.env.TEST_WIDTHS.split(',').includes(String(v.width)))){
   console.log('Testing viewport',viewport.width);const context=await browser.newContext({viewport,deviceScaleFactor:1});const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
   await page.goto(target);
   // Home: subject category + exam card, then enter the exam.
-  await page.getByRole('heading',{name:'財務管理'}).waitFor();
-  await page.locator('.exam-card',{hasText:'二上期末考'}).click();
+  await page.getByRole('heading',{name:'財務管理',exact:true}).waitFor();
+  await page.locator('.exam-card',{hasText:'選擇題庫'}).click();
   await page.locator('#question [data-option]').first().waitFor();
   // Wait for hydration, then verify real UI actions and answers.
   await page.locator('#question [data-option]').last().click();
@@ -34,7 +35,9 @@ try{
   assert.equal(await page.locator('.option-chosen').getAttribute('data-option'),'0');
   await page.getByRole('button',{name:'送出答案'}).click();
   await page.getByRole('button',{name:'重做此題'}).click();
-  const selectSet=async id=>{
+  const openMenu=async()=>{if(await page.locator('.study-top button[aria-expanded=false]').isVisible())await page.locator('.study-top button[aria-expanded=false]').click()};
+  await openMenu();
+  const selectSet=async id=>{await openMenu();
    const idx=sets.findIndex(s=>s.id===id);await page.locator('.unit-tab').nth(idx).click();
   };
   assert.equal(await page.locator('input[type=search],.home-search,.weakness').count(),0); // 搜尋與單元正確率已刪除
@@ -43,7 +46,7 @@ try{
   for(const s of sets){
    console.log('Testing set',s.id);await selectSet(s.id);await page.locator('#explanation-title').waitFor({state:'attached'});
    for(const q of questions.filter(q=>q.setId===s.id)){
-    await page.locator('.question-number').nth(q.number-1).click();
+    await openMenu();await page.locator('.question-number').nth(q.number-1).click();
     assert.equal(await page.locator('#question-title').innerText(),q.question);
     if(await page.getByRole('button',{name:'重做此題'}).count())await page.getByRole('button',{name:'重做此題'}).click();
     const buttons=page.locator('[data-option]');assert.equal(await buttons.count(),q.options.length);
@@ -68,7 +71,7 @@ try{
    assert.equal(await page.getByRole('button',{name:'下一題'}).isDisabled(),true);
   }
   // Select a calculation question for review screenshots, and test persistence.
-  await selectSet('ch10-1');await page.locator('.question-number').nth(11).click();
+  await selectSet('ch10-1');await openMenu();await page.locator('.question-number').nth(11).click();
   await page.reload();await page.locator('.steps li').first().waitFor();assert.match(await page.locator('#question-title').innerText(),/稅率20%/);
   await page.screenshot({path:`${output}${viewport.width>=900?'desktop':`mobile-${viewport.width}`}.png`,fullPage:true});
   results.push({viewport,questions:count,checks:'all correct/wrong choices, color, explanations, unit switching, boundary navigation, overflow and persistence passed'});
