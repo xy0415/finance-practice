@@ -3,6 +3,14 @@
   "results": [
     {
       "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "questions": 97,
+      "checks": "all correct/wrong choices, color, explanations, unit switching, boundary navigation, overflow and persistence passed"
+    },
+    {
+      "viewport": {
         "width": 1440,
         "height": 1000
       },

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChartNoAxesCombined, Coins, Calculator, BookOpen, ChevronLeft, ChevronRight, Check, X, RotateCcw, ArrowUpRight, ArrowLeft,
-  Star, Settings, Sigma, FileUp, Timer, ListChecks, Shuffle,
+  Star, Settings, Timer, ListChecks, Shuffle,
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
@@ -112,42 +112,6 @@ function examIdFromHash(): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
-const FORMULAS: { group: string; items: [string, string][] }[] = [
-  { group: '債券評價', items: [
-    ['債券價格', 'P = C×[1−(1+y)⁻ⁿ]/y + F×(1+y)⁻ⁿ（C 每期票息、y 每期殖利率、n 期數、F 面額）'],
-    ['半年付息', '票息與殖利率各除以 2、期數乘以 2，再套上式'],
-    ['平價條件', '票面利率 = YTM 時 P = F；票面利率 > YTM 溢價，反之折價'],
-    ['當期收益率', '年票息 ÷ 目前市價（不等於 YTM）'],
-  ] },
-  { group: '貨幣時間價值', items: [
-    ['終值 / 現值', 'FV = PV×(1+r)ⁿ；PV = FV÷(1+r)ⁿ'],
-    ['普通年金現值', 'PV = PMT×[1−(1+r)⁻ⁿ]/r'],
-    ['普通年金終值', 'FV = PMT×[(1+r)ⁿ−1]/r'],
-    ['期初年金', '普通年金結果 ×(1+r)'],
-    ['永續年金', 'PV = PMT÷r；成長型 PV = PMT₁÷(r−g)'],
-    ['有效年利率', 'EAR = (1+名目利率/m)ᵐ − 1（m 為每年複利次數）'],
-  ] },
-  { group: '投資決策', items: [
-    ['NPV', 'NPV = Σ CFₜ÷(1+r)ᵗ，含 t=0 的期初投入（負值）'],
-    ['IRR', '使 NPV = 0 的折現率；正常現金流下 IRR > 資本成本 ⇔ NPV > 0'],
-    ['MIRR', 'MIRR = (流入以再投資率累積的終值 ÷ 流出現值)^(1/n) − 1'],
-    ['獲利指數 PI', 'PI = 流入現值 ÷ 期初投入；接受門檻 PI > 1'],
-    ['還本期間', '累計現金流收回期初投入的時間；折現還本用各年現值累計'],
-    ['EAA（等額年金）', 'EAA = NPV×r÷[1−(1+r)⁻ⁿ]，不同壽命可重複方案比較用'],
-  ] },
-  { group: '資本預算現金流', items: [
-    ['營運現金流', 'OCF = 稅後淨利 + 折舊 = EBIT×(1−稅率) + 折舊'],
-    ['稅後出售收入', '售價 − (售價 − 帳面價值)×稅率'],
-    ['財務損平銷量', 'Q = (固定成本 + 期初投資÷年金現值因子) ÷ (售價 − 單位變動成本)'],
-    ['攸關成本', '機會成本要計入；沉沒成本、融資利息不計入專案現金流'],
-  ] },
-  { group: 'FC-200V 提醒', items: [
-    ['CMPD', 'Set=End；輸入 n、I%、PV、PMT、FV、P/Y、C/Y 後，移至待求項目按 SOLVE。付出為負、收入為正'],
-    ['CASH', '先輸入 I%，再進 Csh=D.Editor 逐筆輸入現金流（t=0 起），ESC 返回後對 NPV / IRR / PBP / NFV 按 SOLVE'],
-    ['常見錯誤', 'P/Y、C/Y 預設可能為 12，年付息題要改為 1；I%=0 時 PBP 為普通還本期間'],
-  ] },
-];
-
 export default function Practice() {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => {
@@ -174,7 +138,7 @@ export default function Practice() {
   const [saveError, setSaveError] = useState(false);
   const [mode, setMode] = useState<Mode>('practice');
   const [filter, setFilter] = useState<Filter>('all');
-  const [panel, setPanel] = useState<null | 'settings' | 'formulas' | 'import'>(null);
+  const [panel, setPanel] = useState<null | 'settings'>(null);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
   const [termFilter, setTermFilter] = useState<string>(() => {
     return latestTerm;
@@ -389,17 +353,11 @@ export default function Practice() {
   const header = (
     <header className="topbar glass">
       <button type="button" onClick={goHome} className="brand" aria-label="FinQuiz 首頁">
-        <span className="brand-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><rect x="4" y="4" width="56" height="44" rx="16" fill="#4255ff" /><polygon points="16,46 16,61 34,48" fill="#4255ff" /><rect x="23" y="15" width="7.5" height="27" rx="2" fill="#fff" /><rect x="23" y="15" width="21" height="7.5" rx="2" fill="#fff" /><rect x="23" y="26.5" width="16" height="6.5" rx="2" fill="#ffcd1f" /><circle cx="49.5" cy="39.5" r="3.6" fill="#98e3ff" /></svg></span>
+        <span className="brand-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><rect x="4" y="4" width="56" height="44" rx="16" fill="#17365D" /><polygon points="16,46 16,61 34,48" fill="#17365D" /><rect x="23" y="15" width="7.5" height="27" rx="2" fill="#fff" /><rect x="23" y="15" width="21" height="7.5" rx="2" fill="#fff" /><rect x="23" y="26.5" width="16" height="6.5" rx="2" fill="#E7EFF9" /><circle cx="49.5" cy="39.5" r="3.6" fill="#BBD3F0" /></svg></span>
         <h1>Fin<span className="brand-quiz">Quiz</span></h1>
       </button>
       <div className="topbar-actions">
         <span className="total">{subjects.length} 個科目　{exams.length} 份題庫　{totalQuestions} 題</span>
-        <button type="button" className="tool-button" onClick={() => setPanel('formulas')} aria-label="公式速查">
-          <Sigma size={16} /><span>公式</span>
-        </button>
-        <button type="button" className="tool-button" onClick={() => setPanel('import')} aria-label="貼上文字轉題庫">
-          <FileUp size={16} /><span>匯入</span>
-        </button>
         <button type="button" className="tool-button" onClick={() => setPanel('settings')} aria-label="設定">
           <Settings size={16} /><span>設定</span>
         </button>
@@ -409,23 +367,14 @@ export default function Practice() {
 
   const panels = panel && (
     <div className="panel-overlay" role="dialog" aria-modal="true"
-      aria-label={panel === 'settings' ? '設定' : panel === 'formulas' ? '公式速查' : '貼上文字轉題庫'}
+      aria-label="設定"
       onClick={() => setPanel(null)}>
       <div className="panel" onClick={e => e.stopPropagation()}>
         <div className="panel-heading">
-          <h2>{panel === 'settings' ? '設定' : panel === 'formulas' ? '公式速查' : '貼上文字轉題庫'}</h2>
+          <h2>設定</h2>
           <button type="button" className="tool-button" onClick={() => setPanel(null)} aria-label="關閉"><X size={16} /></button>
         </div>
-        {panel === 'settings' && <SettingsPanel settings={settings} onChange={setSettings} />}
-        {panel === 'formulas' && <div className="formula-list">
-          {FORMULAS.map(g => <section key={g.group}>
-            <h3>{g.group}</h3>
-            {g.items.map(([name, body]) => <div className="formula-row" key={name}>
-              <span className="formula-name">{name}</span><span>{body}</span>
-            </div>)}
-          </section>)}
-        </div>}
-        {panel === 'import' && <ImportPanel />}
+        <SettingsPanel settings={settings} onChange={setSettings} />
       </div>
     </div>
   );
@@ -574,7 +523,7 @@ export default function Practice() {
             ))}
           </section>;
         })}
-        <footer className="home-footer">v20261228-06　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
+        <footer className="home-footer">v20261229-02　{saveError ? '進度僅保留於本次作答' : '進度保存在此瀏覽器，不會跨裝置同步'}</footer>
       </main>
       {panels}
     </div>;
@@ -618,7 +567,7 @@ export default function Practice() {
   const answered = selected !== undefined;
   const correct = q ? isCorrect(q, selected) : false;
   const completed = setQuestions.filter(item => qDone(item)).length;
-  const chooseSet = (id: string) => { closeMenu(); setSetId(id); setPosition(0); setMode('practice'); };
+  const chooseSet = (id: string) => { closeMenu(); setFilter('all'); setSetId(id); setPosition(0); setMode('practice'); };
   const moveTo = (index: number) => {
     setPosition(Math.max(0, Math.min(index, list.length - 1)));
     setNumericInput(''); setPending(undefined);
@@ -713,19 +662,18 @@ export default function Practice() {
     <div className="study-top">
       <button aria-label="返回首頁" onClick={goHome}><ArrowLeft size={20} /></button>
       <strong>{exam.subject.name}</strong>
-      {mode !== 'mock' && q && <span>{pos + 1} / {list.length}</span>}
       <button aria-expanded={menuOpen} aria-controls="study-menu" onClick={() => setMenuOpen(!menuOpen)}>
-        {menuOpen ? '收合' : '單元與模式'} {menuOpen ? <X size={16}/> : <ListChecks size={17}/>}
+        {menuOpen ? '收合' : ({practice:'練習',review:'錯題複習',starred:'星號題目',mock:'模擬考'})[mode]} {menuOpen ? <X size={16}/> : <ListChecks size={17}/>}
       </button>
-      {mode !== 'mock' && q && <i style={{width: ((pos + 1) / list.length * 100) + '%'}} />}
+      <button aria-label="設定" onClick={() => setPanel('settings')}><Settings size={18}/></button>
     </div>
     {header}
     <div className="workspace">
       <main className="main-content">
-        <aside id="study-menu">
-        <button type="button" className="back-button" onClick={goHome}><ArrowLeft size={14} />{exam.subject.name}／{exam.exam.title}</button>
+        <div className="study-nav">
+        <button type="button" className="back-button" onClick={goHome}><ArrowLeft size={14} />{exam.subject.name}</button>
 
-        <div className="mode-tabs" role="tablist" aria-label="作答模式">
+        <div id="study-menu" className="mode-tabs" role="tablist" aria-label="作答模式">
           {([['practice', '練習'], ['review', `錯題複習${reviewCount ? `（${reviewCount}）` : ''}`], ['starred', `星號題目${starredCount ? `（${starredCount}）` : ''}`], ['mock', '模擬考']] as [Mode, string][])
             .map(([m, label]) => <button key={m} type="button" role="tab" aria-selected={mode === m}
               className={cn('mode-tab', mode === m && 'active')}
@@ -736,11 +684,7 @@ export default function Practice() {
             <UnitTabs sets={exam.sets} currentId={currentSet.id}
               progress={setProgress} completed={completed} total={setQuestions.length}
               onChoose={chooseSet} />
-            <section className="unit-header" aria-labelledby="unit-title">
-              <div><div className="unit-label">{exam.subject.name} / {exam.exam.title}</div><h2 id="unit-title">{filtering ? '篩選結果' : currentSet.title}</h2></div>
-              <div className="unit-progress"><span><b>{completed}</b> / {setQuestions.length}</span><span className="muted">本單元已作答</span></div>
-            </section>
-            <div className="toolbar">
+            <div className="toolbar practice-tools">
               <select aria-label="篩選題目" value={filter}
                 onChange={e => { closeMenu(); setFilter(e.target.value as Filter); setPosition(0); }}>
                 <option value="all">全部題目</option>
@@ -748,7 +692,8 @@ export default function Practice() {
                 <option value="wrong">答錯</option>
                 <option value="favorite">收藏</option>
               </select>
-              {settings.shuffleQ && <button type="button" className="tool-button bordered"
+              <span className="study-count" aria-label="本單元已作答">{completed}/{setQuestions.length}</span>
+              {settings.shuffleQ && <button type="button" aria-label="重新洗牌" className="tool-button bordered reshuffle"
                 onClick={() => { setSeed(Math.floor(Math.random() * 1e9)); setPosition(0); }}>
                 <Shuffle size={14} /><span>重新洗牌</span>
               </button>}
@@ -759,12 +704,8 @@ export default function Practice() {
             </div>
           </>}
           {(mode === 'review' || mode === 'starred') && <>
-            <section className="unit-header">
-              <div><div className="unit-label">{exam.subject.name} / {exam.exam.title}</div>
-                <h2>{mode === 'review' ? '錯題複習' : '星號題目'}</h2></div>
-              <div className="unit-progress"><span><b>{list.filter(item => activeStatus(item) === 'right' || activeStatus(item) === 'wrong').length}</b> / {list.length}</span><span className="muted">本模式已作答</span></div>
-            </section>
-            <div className="toolbar">
+            <div className="toolbar review-tools">
+              <span className="study-count">{list.filter(item => ['right','wrong'].includes(activeStatus(item))).length}/{list.length}</span>
               <span className="mode-note-inline">{mode === 'review'
                 ? '依答錯次數排序，連續答對 2 次自動移出。紀錄與練習分開。'
                 : '只刷勾選星號的題目。紀錄與練習分開。'}</span>
@@ -777,9 +718,9 @@ export default function Practice() {
           </>}
 
           {mode !== 'mock' && q && (
-            <nav className="question-nav" aria-label="題號切換">{list.map((item, i) => { const st = activeStatus(item); return <button key={item.id} onClick={() => moveTo(i)} className={cn('question-number', i === pos && 'current', st === 'partial' && 'is-partial', (st === 'right' || st === 'wrong') && (st === 'right' ? 'is-correct' : 'is-wrong'))} aria-label={`第 ${i + 1} 題${st === 'todo' ? '，未作答' : st === 'partial' ? '，部分作答' : st === 'right' ? '，答對' : '，答錯'}`} aria-current={i === pos ? 'step' : undefined}>{i + 1}</button>; })}</nav>
+            <nav className="question-nav" aria-label="題號切換">{list.map((item, i) => { const st = activeStatus(item); return <button key={item.id} onClick={() => moveTo(i)} className={cn('question-number', i === pos && 'current', st === 'partial' && 'is-partial', (st === 'right' || st === 'wrong') && (st === 'right' ? 'is-correct' : 'is-wrong'))} aria-label={`第 ${i + 1} 題${st === 'todo' ? '，未作答' : st === 'partial' ? '，部分作答' : st === 'right' ? '，答對' : '，答錯'}`} aria-current={i === pos ? 'step' : undefined}><span>{i + 1}</span></button>; })}</nav>
           )}
-        </aside>
+        </div>
         <div className="study-body">
         {mode === 'mock' ? (
           <MockView
@@ -806,7 +747,7 @@ export default function Practice() {
             <QuestionView
               q={q} pos={pos} total={list.length} selected={selected} pending={pending} answered={answered} correct={correct}
               meta={meta[q.id]} settings={settings} seed={seed}
-              setTitle={exam.sets.find(s => s.id === q.setId)?.shortTitle}
+              setTitle={mode !== 'practice' || filtering ? exam.sets.find(s => s.id === q.setId)?.shortTitle : undefined}
               numericInput={numericInput} setNumericInput={setNumericInput}
               onAnswer={answerQuestion} onSelect={setPending} onRetry={retry}
               onPrev={() => moveTo(pos - 1)} onNext={() => moveTo(pos + 1)}
@@ -847,7 +788,7 @@ export default function Practice() {
         </div>
       </main>
     </div>
-    <footer className="exam-footer">v20261229-01</footer>
+
     {confirmReset && (
       <div className="panel-overlay" role="dialog" aria-modal="true" aria-label="確認全部重刷"
         onClick={() => setConfirmReset(false)}>
@@ -897,11 +838,10 @@ function UnitTabs(props: {
         const pr = props.progress(s);
         const active = s.id === props.currentId;
         return <button key={s.id} type="button" role="tab" aria-selected={active}
-          tabIndex={active ? 0 : -1}
+          aria-label={`${s.shortTitle}，已作答 ${pr.done}/${pr.total}`} tabIndex={active ? 0 : -1}
           className={cn('unit-tab', active && 'active')}
           onClick={() => props.onChoose(s.id)}>
           <span className="unit-tab-name">{s.shortTitle}</span>
-          <span className="unit-tab-count">{pr.done}/{pr.total}</span>
         </button>;
       })}
     </div>
@@ -954,7 +894,7 @@ function QuestionView(props: {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      if (target.closest('#study-menu, .study-top, .panel, .topbar') || (e.key === 'Enter' && target.closest('button') && !target.closest('[data-option]'))) return;
+      if (target.closest('.study-nav, .study-top, .panel, .topbar') || (e.key === 'Enter' && target.closest('button') && !target.closest('[data-option]'))) return;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') return;
       if (e.key >= '1' && e.key <= '9' && !answered && !isNumeric(q) && !q.parts) {
         const display = Number(e.key) - 1;
@@ -1026,6 +966,7 @@ function QuestionView(props: {
           aria-label="此題筆記" rows={3}
           onChange={e => props.onPatchMeta({ note: e.target.value })} />
       </details>
+    </section>
       <div className="study-bar">
           <button type="button" className={cn('icon-toggle', meta?.favorite && 'on')}
             aria-label={meta?.favorite ? '取消收藏' : '收藏此題'} aria-pressed={!!meta?.favorite}
@@ -1044,7 +985,7 @@ function QuestionView(props: {
               : <Button type="button" className="submit-answer" disabled={pending === undefined} onClick={() => props.onAnswer()}>送出答案</Button>}
           </>}
       </div>
-    </section>
+
     {!q.parts && <ExplanationCard q={q} show={answered} optionOrder={optionOrder} />}
   </div>;
 }
@@ -1151,7 +1092,7 @@ function MockView(props: {
     <nav className="question-nav" aria-label="模擬考題號">
       {questions.map((item, i) => <button key={item.id} onClick={() => { props.onMove(i); setNumeric(''); }}
         className={cn('question-number', i === pos && 'current', mockAnswers[item.id] !== undefined && 'is-answered')}
-        aria-label={`第 ${i + 1} 題${mockAnswers[item.id] === undefined ? '，未作答' : '，已作答'}`}>{i + 1}</button>)}
+        aria-label={`第 ${i + 1} 題${mockAnswers[item.id] === undefined ? '，未作答' : '，已作答'}`}><span>{i + 1}</span></button>)}
     </nav>
     <section id="question" className="question-card glass mock-card" aria-labelledby="question-title">
       <div className="card-heading"><span>第 {String(pos + 1).padStart(2, '0')} 題</span><span className="muted">{isNumeric(q) ? '計算題' : '單選'}</span></div>
@@ -1217,118 +1158,5 @@ function SettingsPanel({ settings, onChange }: { settings: Settings; onChange: (
       </span>
     </div>
     <p className="settings-note">鍵盤：1–4 選取、Enter 送出答案（判分後 Enter 下一題）、← → 切題。手機可左右滑動切題。</p>
-  </div>;
-}
-
-// ── 貼上文字轉題庫 ──────────────────────────────────────────────
-function parseImport(text: string, subject: string, examTitle: string, setTitle: string) {
-  const lines = text.split(/\r?\n/);
-  type Draft = { question: string; options: string[]; correctIndex: number; explanation: string };
-  const drafts: Draft[] = [];
-  let cur: Draft | null = null;
-  let currentSet = setTitle || '練習題';
-  const sets: { title: string; drafts: Draft[] }[] = [];
-  const pushCur = () => { if (cur && cur.question) drafts.push(cur); cur = null; };
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (!line) continue;
-    const setMatch = line.match(/^#{1,3}\s*(.+)$/);
-    if (setMatch) {
-      pushCur();
-      if (drafts.length) { sets.push({ title: currentSet, drafts: [...drafts] }); drafts.length = 0; }
-      currentSet = setMatch[1].trim();
-      continue;
-    }
-    const optMatch = line.match(/^\(?([A-Ea-e])\)?[.、:：)]\s*(.+)$/);
-    const ansMatch = line.match(/^(?:答案|正解|answer)\s*[:：]?\s*\(?([A-Ea-e])\)?/i);
-    const expMatch = line.match(/^(?:詳解|解析|說明)\s*[:：]\s*(.*)$/);
-    if (ansMatch && cur) { cur.correctIndex = ansMatch[1].toUpperCase().charCodeAt(0) - 65; continue; }
-    if (expMatch && cur) { cur.explanation = expMatch[1]; continue; }
-    if (optMatch && cur && cur.options.length < 6) { cur.options.push(optMatch[2].trim()); continue; }
-    const qMatch = line.match(/^(?:Q?\d+\s*[.、:：)]\s*)?(.+)$/);
-    if (qMatch) {
-      pushCur();
-      cur = { question: qMatch[1].trim(), options: [], correctIndex: -1, explanation: '' };
-    }
-  }
-  pushCur();
-  if (drafts.length) sets.push({ title: currentSet, drafts: [...drafts] });
-  const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'quiz';
-  const subjectId = slug(subject) === 'quiz' ? 'custom-subject' : slug(subject);
-  const examId = `${subjectId}-${slug(examTitle) === 'quiz' ? 'exam' : slug(examTitle)}`;
-  const errors: string[] = [];
-  const outSets = sets.map((s, si) => ({
-    id: `${examId}-set${si + 1}`, group: s.title, title: s.title, shortTitle: s.title,
-  }));
-  const questions = sets.flatMap((s, si) => s.drafts.map((d, qi) => {
-    if (d.options.length < 2) errors.push(`「${d.question.slice(0, 20)}…」選項不足 2 個`);
-    if (d.correctIndex < 0 || d.correctIndex >= d.options.length) errors.push(`「${d.question.slice(0, 20)}…」缺少有效答案`);
-    return {
-      id: `${examId}-set${si + 1}-q${String(qi + 1).padStart(2, '0')}`,
-      setId: outSets[si].id, number: qi + 1, question: d.question,
-      options: d.options, correctIndex: Math.max(0, d.correctIndex),
-      explanation: {
-        concept: d.explanation || '（待補詳解）',
-        steps: [d.explanation || '（待補詳解）', `正確答案為 ${String.fromCharCode(65 + Math.max(0, d.correctIndex))}。`],
-        note: null,
-      },
-    };
-  }));
-  return {
-    errors,
-    data: {
-      subject: { id: subjectId, name: subject || '自訂科目', order: 99 },
-      exam: { id: examId, title: examTitle || '自訂題庫', order: 99 },
-      sets: outSets, questions,
-    },
-  };
-}
-
-function ImportPanel() {
-  const [subject, setSubject] = useState('');
-  const [examTitle, setExamTitle] = useState('');
-  const [setTitle, setSetTitle] = useState('');
-  const [text, setText] = useState('');
-  const [copied, setCopied] = useState(false);
-  const result = useMemo(
-    () => (text.trim() ? parseImport(text, subject, examTitle, setTitle) : null),
-    [text, subject, examTitle, setTitle]);
-  const json = result ? JSON.stringify(result.data, null, 2) : '';
-  const sample = `# 第一章
-1. 下列何者正確？
-A. 選項一
-B. 選項二
-C. 選項三
-D. 選項四
-答案：B
-詳解：因為……`;
-  return <div className="import-tool">
-    <p>把題目文字貼進來，轉成題庫 JSON。下載後把檔案放進 repo 的 <code>src/data/subjects/</code> 就會出現在首頁；也可以把 JSON 傳給 Winter 代為加入。</p>
-    <div className="import-fields">
-      <label>科目名稱<input value={subject} onChange={e => setSubject(e.target.value)} placeholder="例如：經濟學" /></label>
-      <label>題庫名稱<input value={examTitle} onChange={e => setExamTitle(e.target.value)} placeholder="例如：期中考" /></label>
-      <label>預設單元<input value={setTitle} onChange={e => setSetTitle(e.target.value)} placeholder="例如：第一章" /></label>
-    </div>
-    <textarea value={text} onChange={e => setText(e.target.value)} rows={10}
-      aria-label="貼上題目文字" placeholder={sample} />
-    <p className="import-format">格式：<code># 單元名</code> 分單元；題目一行；選項 <code>A.</code>–<code>E.</code>；<code>答案：B</code>；<code>詳解：…</code>（可省略）。</p>
-    {result && <div className="import-result">
-      <p>解析出 {result.data.sets.length} 個單元、{result.data.questions.length} 題。
-        {result.errors.length > 0 && <span className="text-wrong">問題：{result.errors.join('；')}</span>}</p>
-      <div className="import-actions">
-        <Button size="sm" onClick={() => {
-          const blob = new Blob([json], { type: 'application/json' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = `${result.data.exam.id}.json`;
-          a.click();
-          URL.revokeObjectURL(a.href);
-        }}>下載 JSON</Button>
-        <Button size="sm" variant="outline" onClick={async () => {
-          try { await navigator.clipboard.writeText(json); setCopied(true); } catch { setCopied(false); }
-        }}>{copied ? '已複製' : '複製 JSON'}</Button>
-      </div>
-      <pre className="import-preview">{json.slice(0, 1500)}{json.length > 1500 ? '\n…' : ''}</pre>
-    </div>}
   </div>;
 }
