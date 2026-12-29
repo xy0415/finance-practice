@@ -33,12 +33,15 @@
 
 ## 技術與設計
 
-採用 Astro 5、React、Tailwind CSS 4。按鈕元件基於 [shadcn/ui](https://github.com/shadcn-ui/ui) 官方元件調整，來源與 MIT 授權見 [THIRD_PARTY.md](THIRD_PARTY.md) 及 [SHADCN-LICENSE.md](SHADCN-LICENSE.md)。設計依 [Hallmark](https://github.com/Nutlope/hallmark)（MIT 授權的設計 skill，非元件庫）的 Editorial 主題與 Floor 準則手工套用：暖白紙面、粗墨線配細線、目錄式列、方角、印刷綠點綴，顏色與字體集中在 CSS token，遵循減少動態效果設定。極簡留白、克制配色；桌面版題目與詳解分欄，手機改為單欄並保留底部安全區。
+採用 Astro 7、React、Tailwind CSS 4。按鈕元件基於 [shadcn/ui](https://github.com/shadcn-ui/ui) 官方元件調整，來源與 MIT 授權見 [THIRD_PARTY.md](THIRD_PARTY.md) 及 [SHADCN-LICENSE.md](SHADCN-LICENSE.md)。設計依 [Hallmark](https://github.com/Nutlope/hallmark)（MIT 授權的設計 skill，非元件庫）的 Editorial 主題與 Floor 準則手工套用：暖白紙面、粗墨線配細線、目錄式列、方角、印刷綠點綴，顏色與字體集中在 CSS token，遵循減少動態效果設定。極簡留白、克制配色；桌面版題目與詳解分欄，手機改為單欄並保留底部安全區。
 
 ## 開發與驗證
 
+建置須使用 Node.js 22.23.4 或以上（已以 Node.js 24.24.0 驗證）。
+
 ```sh
 npm ci
+npm audit --audit-level=high
 npm test
 npm run build
 npm run test:ui
@@ -46,6 +49,8 @@ npm run pages
 ```
 
 `npm test` 驗證每份題庫格式（科目／考試／單元／題目 id 不重複、每題有唯一答案與詳解）及財管題庫的計算核對。`npm run test:ui` 使用 @sparticuz/chromium，在 1440、390、320 像素寬度從首頁進入題庫逐題測試作答、顏色、詳解、單元切換、溢出及進度保存；需能執行 Linux Chromium。
+
+資安：升級 Astro 與 React 整合後，針對 SVG 最佳化套件舊版 CSS 選擇器及 DOM 處理相依項加入已修補版本的精準 overrides；不要用 `npm audit fix --force` 自動降級框架。日後更新時檢查上游版本是否已解除 overrides 的需要，再完成全部測試。
 
 發布採 GitHub Pages：`main` 分支的 `/docs`。原始碼保留於 `src/`，發布產物保留於 `docs/`；不需伺服器或秘密金鑰。修改後執行 `npm run pages` 並提交，GitHub Pages 會重新部署。可從提交歷史還原版本。驗證紀錄見 [VERIFICATION.md](VERIFICATION.md)。
 
