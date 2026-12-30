@@ -474,25 +474,29 @@ export default function Practice() {
         </section>}
         {(termFilter === '全部' ? allTerms.filter(t=>exams.some(e=>examTerm(e)===t)) : allTerms.filter(t => t === termFilter)).map(term => {
           const termExams = exams.filter(e => examTerm(e) === term);
-          const collapsed = termFilter === '全部' && term !== latestTerm && !expandedTerms[term];
+          const canCollapse = termFilter === '全部' && term !== latestTerm;
+          const collapsed = canCollapse && !expandedTerms[term];
           const termSubjects = subjects
             .map(s => ({ ...s, exams: s.exams.filter(e => examTerm(e) === term) }))
             .filter(s => s.exams.length > 0 && (termFilter==='全部' || s.id===activeSubject?.id));
+          const combineHeading = !canCollapse && termSubjects.length === 1
+            && termExams.length === termSubjects[0].exams.length;
           return <section className="term-block" key={term} aria-label={`${term} 考試`}>
-            <div className="term-heading">
+            {!combineHeading && <div className="term-heading">
               <h3>{term}</h3>
               <span>{(termFilter==="全部"?termExams:scoped).length} 份題庫，{(termFilter==="全部"?termExams:scoped).reduce((n, e) => n + e.questions.length, 0)} 題</span>
-              {termFilter === '全部' && term !== latestTerm && (
+              {canCollapse && (
                 <button type="button" className="tool-button" aria-expanded={!collapsed}
                   onClick={() => setExpandedTerms(old => ({ ...old, [term]: collapsed }))}>
                   {collapsed ? '展開' : '收合'}
                 </button>
               )}
-            </div>
+            </div>}
             {!termExams.length && <div className="empty-state"><BookOpen size={22}/> 尚無期中題庫　<button className="chip" onClick={()=>{setTermFilter(latestTerm);try{localStorage.setItem('quiz-hub-term',latestTerm)}catch{}}}>查看 {latestTerm}</button></div>}
             {!collapsed && termSubjects.map((subject, si) => (
               <section className="subject-block" key={subject.id} aria-labelledby={`subject-${term}-${subject.id}`}>
-                <div className="subject-heading">
+                <div className={cn('subject-heading', combineHeading && 'combined-heading')}>
+                  {combineHeading && <small>{term}</small>}
                   <h3 id={`subject-${term}-${subject.id}`}><span className="subject-index">{String(si + 1).padStart(2, '0')}</span>{subject.name}</h3>
                   <span>{subject.exams.length} 份題庫，{subject.exams.reduce((n, e) => n + e.questions.length, 0)} 題</span>
                 </div>

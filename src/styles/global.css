@@ -924,3 +924,11 @@ html .study .calculator-note>span{color:var(--color-accent)}
 .study .calculator-note p{font-size:calc(15px * var(--font-scale));line-height:1.75}
 
 .backup-controls{display:flex;flex-shrink:0;gap:6px}.backup-controls .chip{white-space:nowrap;min-height:44px}
+
+/* Home only */
+.app-shell:not(.study) .topbar .tool-button{min-width:44px;min-height:44px}
+.home-content .exam-grid{gap:16px}
+.home-content .exam-meta,.home-content .subject-heading>span{font-size:12px}
+.home-content .combined-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0;min-height:32px}
+.home-content .combined-heading small{font-size:13px;color:var(--color-muted)}
+.home-content .combined-heading h3{margin-right:auto;font-size:16px}
