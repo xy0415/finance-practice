@@ -40,6 +40,24 @@ try{
   assert.match(await page.locator('.confirm-text').innerText(),/未作答.*97 題/);
   await page.getByRole('button',{name:'取消',exact:true}).click();
   assert.equal(await page.locator('.answer-correct').count(),1);
+  await page.getByRole('combobox',{name:'篩選題目'}).selectOption('all');
+  await page.getByRole('button',{name:'下一題'}).click();
+  const nextTitle=await page.locator('#question-title').innerText();
+  await page.getByRole('button',{name:width>1100?'FinQuiz 首頁':'返回首頁'}).click();
+  await page.locator('.resume-button',{hasText:'繼續上次'}).waitFor();
+  await page.reload();
+  await page.locator('.resume-button',{hasText:'繼續上次'}).click();
+  assert.equal(await page.locator('#question-title').innerText(),nextTitle,'return home and reload must preserve the study position');
+  if(width>1100){
+   await page.getByRole('tab',{name:'模擬考'}).click();
+   await page.getByRole('button',{name:'開始模擬考'}).click();
+   await page.locator('.mock-run').waitFor();
+   await page.getByRole('button',{name:width>1100?'FinQuiz 首頁':'返回首頁'}).click();
+   await page.locator('.exam-card',{hasText:'計算題庫'}).click();
+   await page.getByRole('tab',{name:'模擬考'}).click();
+   assert.equal(await page.locator('.mock-run').count(),0,'mock exam must not cross question banks');
+   assert.match(await page.locator('.mock-setup').innerText(),/全部是多小題計算題/);
+  }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);
   await context.close();console.log('PASS navigation/filter/skip/reset '+width);

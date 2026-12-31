@@ -155,6 +155,7 @@ export default function Practice() {
   const [expandedTerms, setExpandedTerms] = useState<Record<string, boolean>>({});
   const [confirmReset, setConfirmReset] = useState(false);
   const [resume, setResume] = useState<{ examId: string; setId: string; position: number } | null>(null);
+  const pendingEntry = useRef<{examId:string; setId?:string; position?:number; mode?:Mode} | null>(null);
   // 模擬考
   const [mockIds, setMockIds] = useState<string[] | null>(null);
   const [mockAnswers, setMockAnswers] = useState<Answers>({});
@@ -241,9 +242,13 @@ export default function Practice() {
       const id = examIdFromHash();
       const target = exams.find(e => e.exam.id === id);
       if (target) {
+        const entry=pendingEntry.current?.examId===target.exam.id ? pendingEntry.current : null;
+        pendingEntry.current=null;
         setExamId(target.exam.id);
-        setSetId(prev => target.sets.some(s => s.id === prev) ? prev : target.sets[0].id);
-        setPosition(0); setMode('practice'); setFilter('all');
+        setSetId(prev => target.sets.some(s => s.id === (entry?.setId ?? prev)) ? (entry?.setId ?? prev) : target.sets[0].id);
+        setPosition(entry?.position ?? 0); setMode(entry?.mode ?? 'practice'); setFilter('all');
+        // Mock exam questions belong to this bank; never reuse another bank's results.
+        setMockIds(null); setMockAnswers({}); setMockPos(0); setMockDone(false); setMockEnd(null); setMockReviewId(null);
       } else {
         setExamId(null);
       }
@@ -255,9 +260,11 @@ export default function Practice() {
 
   useEffect(() => {
     if (loaded) try {
-      localStorage.setItem(storageKey, JSON.stringify({ answers, meta, partDrafts, partAnswers, modeRecords, examId, setId, position }));
+      const current = examId && setId && mode==='practice' && filter==='all' ? {examId,setId,position} : resume;
+      if(current && (current.examId!==resume?.examId || current.setId!==resume?.setId || current.position!==resume?.position)) setResume(current);
+      localStorage.setItem(storageKey, JSON.stringify({ answers, meta, partDrafts, partAnswers, modeRecords, ...current }));
     } catch { setSaveError(true); }
-  }, [answers, meta, partDrafts, partAnswers, modeRecords, examId, setId, position, loaded]);
+  }, [answers, meta, partDrafts, partAnswers, modeRecords, examId, setId, position, loaded, mode, filter, resume]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -310,7 +317,10 @@ export default function Practice() {
     return [...map.values()];
   }, []);
 
-  const openExam = (e: ExamData) => { window.location.hash = `exam=${encodeURIComponent(e.exam.id)}`; };
+  const openExam = (e: ExamData, entry?:{setId?:string;position?:number;mode?:Mode}) => {
+    pendingEntry.current=entry ? {examId:e.exam.id,...entry} : null;
+    window.location.hash = `exam=${encodeURIComponent(e.exam.id)}`;
+  };
   const goHome = () => {
     setMenuOpen(false);
     history.pushState(null, '', window.location.pathname + window.location.search);
@@ -458,16 +468,13 @@ export default function Practice() {
           </div>
           {selected && <div className="skill-units">
             {selected.units.map(({e,u,done,total})=>
-              <button type="button" key={u.id} onClick={()=>{setSetId(u.id);setChapter(null);openExam(e)}}>
+              <button type="button" key={u.id} onClick={()=>{setChapter(null);openExam(e,{setId:u.id})}}>
                 <span>{homeTitle(e)} · {u.shortTitle}</span><span>{done} / {total}</span><ChevronRight size={16}/>
               </button>)}
           </div>}
           {resumeExam && resumeSet && totalDone > 0 && (
             <button type="button" className="resume-button" onClick={() => {
-              setSetId(resume!.setId); setPosition(resume!.position);
-              openExam(resumeExam);
-              // hashchange 會重置位置，延後還原
-              setTimeout(() => { setSetId(resume!.setId); setPosition(resume!.position); }, 50);
+              openExam(resumeExam,{setId:resume!.setId,position:resume!.position});
             }}>
               繼續上次：{homeTitle(resumeExam)}／{resumeSet.shortTitle} 第 {resume!.position + 1} 題
               <ChevronRight size={15} />
@@ -476,8 +483,7 @@ export default function Practice() {
           {reviewCount > 0 && (() => {
             const target = scoped.find(e => e.questions.some(q => meta[q.id]?.inReview));
             return target ? <button type="button" className="resume-button review-entry" onClick={() => {
-              openExam(target);
-              setTimeout(() => setMode('review'), 50);
+              openExam(target,{mode:'review'});
             }}>錯題複習（{reviewCount} 題）<ChevronRight size={15} /></button> : null;
           })()}
         </section>}
@@ -582,6 +588,8 @@ export default function Practice() {
     setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
   const retry = () => {
+    if(autoNextTimer.current!==null) clearTimeout(autoNextTimer.current);
+    autoNextTimer.current=null;
     setPending(undefined);
     if (!q) return;
     const copy = { ...activeRecord.answers }; delete copy[q.id];
