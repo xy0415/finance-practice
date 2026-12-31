@@ -1,9 +1,9 @@
-const VERSION = "db8657b98273481d";
+const VERSION = "40fb2ce40bef8085";
 const PREFIX = 'finquiz-pwa-';
 const CACHE = PREFIX + VERSION;
 const SCOPE = self.registration.scope;
 const HOME = new URL('./', SCOPE).href;
-const ASSETS = ["index.html","manifest.webmanifest","icons/finquiz-180.png","icons/finquiz-192.png","icons/finquiz-512.png","_astro/Practice.D6CUnp-R.js","_astro/client.orE8cYYs.js","_astro/index.DEt8INey.css","_astro/react.CD5skNM7.js"];
+const ASSETS = ["index.html","manifest.webmanifest","icons/finquiz-180.png","icons/finquiz-192.png","icons/finquiz-512.png","_astro/Practice.BGAaFHil.js","_astro/client.orE8cYYs.js","_astro/index.t3y581rX.css","_astro/react.CD5skNM7.js"];
 const urls = ASSETS.map(path => new URL(path, SCOPE).href);
 const allowed = new Set(urls);
 self.addEventListener('install', event => {

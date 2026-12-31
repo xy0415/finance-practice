@@ -110,7 +110,7 @@ function shuffled<T>(items: T[], seed: number): T[] {
 }
 function examIdFromHash(): string | null {
   const match = window.location.hash.match(/^#exam=(.+)$/);
-  return match ? decodeURIComponent(match[1]) : null;
+  try { return match ? decodeURIComponent(match[1]) : null; } catch { return null; }
 }
 
 export default function Practice() {
@@ -139,6 +139,8 @@ export default function Practice() {
   const [saveError, setSaveError] = useState(false);
   const [mode, setMode] = useState<Mode>('practice');
   const [filter, setFilter] = useState<Filter>('all');
+  const [filterIds, setFilterIds] = useState<string[]>([]);
+  const autoNextTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [panel, setPanel] = useState<null | 'settings'>(null);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
   const [termFilter, setTermFilter] = useState<string>(() => {
@@ -235,6 +237,7 @@ export default function Practice() {
     }
     setLoaded(true);
     const onHash = () => {
+      if (window.location.hash === '#question') return;
       const id = examIdFromHash();
       const target = exams.find(e => e.exam.id === id);
       if (target) {
@@ -262,6 +265,12 @@ export default function Practice() {
     document.documentElement.dataset.theme = settings.dark ? 'dark' : 'light';
     document.documentElement.style.setProperty('--font-scale', String(settings.fontScale));
   }, [settings, loaded]);
+
+  // Never carry staged answers or a delayed next-question action across navigation.
+  useEffect(() => {
+    setPending(undefined); setNumericInput('');
+    return () => { if (autoNextTimer.current !== null) clearTimeout(autoNextTimer.current); autoNextTimer.current = null; };
+  }, [examId, setId, position, mode, filter, seed]);
 
   // 模擬考計時
   useEffect(() => {
@@ -546,14 +555,8 @@ export default function Practice() {
   let list: Question[];
   if (mode === 'review') list = byIds(reviewIds);
   else if (mode === 'starred') list = byIds(starredIds);
-  else if (filtering) {
-    list = exam.questions.filter(q => {
-      if (filter === 'todo') return !qDone(q);
-      if (filter === 'wrong') return qStatus(q) === 'wrong';
-      if (filter === 'favorite') return !!meta[q.id]?.favorite;
-      return true;
-    });
-  } else list = setQuestions;
+  else if (filtering) list = byIds(filterIds);
+  else list = setQuestions;
   if (mode === 'practice' && settings.shuffleQ && !filtering) list = shuffled(list, seed);
 
   // 目前模式的作答紀錄（練習用既有 state，錯題/星號用各自紀錄）
@@ -605,7 +608,7 @@ export default function Practice() {
     }
     setPending(undefined);
     if (ok && settings.autoNext && mode === 'practice' && pos < list.length - 1) {
-      setTimeout(() => moveTo(pos + 1), 900);
+      autoNextTimer.current = setTimeout(() => moveTo(pos + 1), 900);
     }
   };
 
@@ -634,7 +637,9 @@ export default function Practice() {
     ? { label: '錯題複習', ids: new Set(list.map(x => x.id)) }
     : mode === 'starred'
       ? { label: '星號題目', ids: new Set(list.map(x => x.id)) }
-      : { label: currentSet.shortTitle, ids: new Set(setQuestions.map(x => x.id)) };
+      : filtering
+        ? { label: ({todo:'未作答',wrong:'答錯',favorite:'收藏',all:'全部題目'})[filter], ids: new Set(list.map(x => x.id)) }
+        : { label: currentSet.shortTitle, ids: new Set(setQuestions.map(x => x.id)) };
   const resetAll = () => {
     if (mode === 'review' || mode === 'starred') {
       const ids = resetScope.ids;
@@ -649,7 +654,7 @@ export default function Practice() {
       setPending(undefined); setNumericInput(''); setPosition(0); setConfirmReset(false);
       return;
     }
-    const ids = new Set(setQuestions.map(x => x.id));
+    const ids = resetScope.ids;
     setAnswers(old => Object.fromEntries(Object.entries(old).filter(([id]) => !ids.has(id))));
     const stripParts = (old: Responses) => Object.fromEntries(
       Object.entries(old).filter(([key]) => !ids.has(key.split(':')[0])));
@@ -659,11 +664,11 @@ export default function Practice() {
       ? { wrong: 0, attempts: 0, streak: 0, inReview: false, favorite: m.favorite, note: m.note }
       : m])));
     setPending(undefined); setNumericInput(''); setPosition(0);
-    setMode('practice'); setFilter('all'); setConfirmReset(false);
+    setMode('practice'); setConfirmReset(false);
   };
 
   return <div className={cn('app-shell study', menuOpen && 'menu-open')}>
-    <a className="skip-link" href="#question">跳至題目</a>
+    <a className="skip-link" href="#question" onClick={e=>{e.preventDefault(); const card=document.getElementById("question"); if(card){card.tabIndex=-1; card.focus();}}}>跳至題目</a>
     <div className="study-top">
       <button aria-label="返回首頁" onClick={goHome}><ArrowLeft size={20} /></button>
       <strong>{exam.subject.name}</strong>
@@ -691,7 +696,11 @@ export default function Practice() {
               onChoose={chooseSet} />
             <div className="toolbar practice-tools">
               <select aria-label="篩選題目" value={filter}
-                onChange={e => { closeMenu(); setFilter(e.target.value as Filter); setPosition(0); }}>
+                onChange={e => {
+                  closeMenu(); const next=e.target.value as Filter;
+                  setFilterIds(exam.questions.filter(q => next==='todo' ? !qDone(q) : next==='wrong' ? qStatus(q)==='wrong' : next==='favorite' ? !!meta[q.id]?.favorite : true).map(q=>q.id));
+                  setFilter(next); setPosition(0);
+                }}>
                 <option value="all">全部題目</option>
                 <option value="todo">未作答</option>
                 <option value="wrong">答錯</option>
@@ -802,7 +811,7 @@ export default function Practice() {
             <button type="button" className="tool-button" onClick={() => setConfirmReset(false)} aria-label="關閉"><X size={16} /></button>
           </div>
           <p className="confirm-text">{mode === 'practice'
-            ? `清除「${currentSet.shortTitle}」共 ${setQuestions.length} 題的作答進度與錯題紀錄，從第一題重新開始？只清這個單元，其他單元與其他模式紀錄不受影響，收藏與筆記會保留。`
+            ? `清除「${resetScope.label}」共 ${resetScope.ids.size} 題的作答進度與錯題紀錄，從第一題重新開始？只清目前範圍，範圍外與其他模式紀錄不受影響，收藏與筆記會保留。`
             : `清除「${resetScope.label}」共 ${resetScope.ids.size} 題在本模式的作答紀錄，從第一題重新開始？只清這個模式，練習紀錄與其他模式不受影響，收藏與筆記會保留。`}</p>
           <div className="confirm-actions">
             <Button variant="outline" onClick={() => setConfirmReset(false)}>取消</Button>
